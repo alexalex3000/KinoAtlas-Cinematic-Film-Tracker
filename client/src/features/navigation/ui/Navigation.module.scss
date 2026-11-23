@@ -1,0 +1,42 @@
+.nav {
+  display: none;
+  align-items: center;
+  gap: 20px;
+
+  @media (min-width: 768px) {
+    display: flex;
+  }
+
+  @media (min-width: 1024px) {
+    gap: 24px;
+  }
+}
+
+.navLink {
+  position: relative;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--color-on-surface-variant);
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--color-on-surface);
+  }
+}
+
+.navLinkActive {
+  color: var(--color-on-surface);
+  font-weight: 500;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -20px;
+    height: 2px;
+    background-color: var(--color-primary-container);
+    box-shadow: 0 0 8px rgba(245, 166, 35, 0.8);
+  }
+}
