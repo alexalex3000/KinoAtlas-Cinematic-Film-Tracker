@@ -10,10 +10,9 @@ interface Props{
     accent: boolean
     options: string[]
     hideOnMobile?: boolean
-    action: (val: string) => Promise<void>
 }
 
-export function Dropdown({label, value, options, accent, hideOnMobile, action}: Props) {
+export function Dropdown({label, value, options, accent, hideOnMobile}: Props) {
     const [isOpen, setIsOpen] = useState(false);
     const [selected, setSelected] = useState(value);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -44,7 +43,6 @@ export function Dropdown({label, value, options, accent, hideOnMobile, action}: 
     const handleSelect = (option: string) => {
         setSelected(option);
         setIsOpen(false);
-        action(option);
     };
 
     return (

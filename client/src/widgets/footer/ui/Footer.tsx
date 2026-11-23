@@ -19,7 +19,7 @@ export function Footer() {
                     </a>
 
                     <a
-                        href="https://github.com/your-username"
+                        href="https://github.com/alexalex3000/KinoAtlas-Cinematic-Film-Tracker"
                         target="_blank"
                         rel="noopener noreferrer"
                         className={styles.link}
