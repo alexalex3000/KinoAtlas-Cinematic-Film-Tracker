@@ -40,25 +40,6 @@
   }
 }
 
-.genres {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  overflow-x: auto;
-  padding: 2px 0;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (min-width: 1280px) {
-    width: auto;
-  }
-}
-
 .controls {
   width: 100%;
   display: flex;

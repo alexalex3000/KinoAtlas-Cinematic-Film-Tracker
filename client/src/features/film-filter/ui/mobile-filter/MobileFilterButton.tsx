@@ -3,16 +3,12 @@
 import { SlidersHorizontal } from "lucide-react";
 import styles from "./MobileFilterButton.module.scss";
 
-interface Props{
-    action: () => Promise<void>
-}
-
-export function MobileFilterButton({ action }:Props) {
+export function MobileFilterButton() {
     return (
         <button
             type="button"
             aria-label="More filters"
-            onClick={() => action()}
+            onClick={() => {}}
             className={styles.mobileFilterBtn}
         >
             <SlidersHorizontal size={15} />

@@ -2,26 +2,50 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Star } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styles from "./Dropdown.module.scss";
 
-interface Props{
-    label: string
-    value: string
-    accent: boolean
-    options: string[]
-    hideOnMobile?: boolean
-    action: (val: string) => Promise<void>
+interface Props {
+    paramKey: string;
+    label: string;
+    value: string;
+    accent: boolean;
+    options: string[];
+    hideOnMobile?: boolean;
 }
 
-export function Dropdown({label, value, options, accent, hideOnMobile, action}: Props) {
+export function Dropdown({
+                             paramKey,
+                             label,
+                             value,
+                             options,
+                             accent,
+                             hideOnMobile,
+                         }: Props) {
     const [isOpen, setIsOpen] = useState(false);
-    const [selected, setSelected] = useState(value);
     const containerRef = useRef<HTMLDivElement>(null);
+
+    const searchParams = useSearchParams();
+    const pathname = usePathname();
+    const router = useRouter();
+
+    const urlValue = searchParams.get(paramKey);
+    const selected = urlValue && options.includes(urlValue) ? urlValue : value;
+
+    useEffect(() => {
+        const current = searchParams.get(paramKey);
+        if (!current || !options.includes(current)) {
+            const params = new URLSearchParams(searchParams.toString());
+            params.set(paramKey, value);
+            router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+        }
+    }, [searchParams, pathname, router, paramKey, value, options]);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (
-                containerRef.current && !containerRef.current.contains(event.target as Node)
+                containerRef.current &&
+                !containerRef.current.contains(event.target as Node)
             ) {
                 setIsOpen(false);
             }
@@ -42,9 +66,11 @@ export function Dropdown({label, value, options, accent, hideOnMobile, action}: 
     }, []);
 
     const handleSelect = (option: string) => {
-        setSelected(option);
         setIsOpen(false);
-        action(option);
+        if (option === selected) return;
+        const params = new URLSearchParams(searchParams.toString());
+        params.set(paramKey, option);
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     };
 
     return (
@@ -81,7 +107,7 @@ export function Dropdown({label, value, options, accent, hideOnMobile, action}: 
 
             {isOpen && (
                 <div role="listbox" className={styles.menu}>
-                    {options.map((option: string) => {
+                    {options.map((option) => {
                         const isSelected = option === selected;
                         return (
                             <button
@@ -96,7 +122,7 @@ export function Dropdown({label, value, options, accent, hideOnMobile, action}: 
                                         : styles.option
                                 }
                             >
-                                <span>{option}</span>
+                                <span>{paramKey === "min-rating" && option != "Any" ? `${option}+` : option}</span>
                                 {isSelected && <Check size={14} />}
                             </button>
                         );
