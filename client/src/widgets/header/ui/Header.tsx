@@ -1,7 +1,7 @@
 import styles from "./Header.module.scss";
 import Navigation from "@/features/navigation/ui/Navigation";
 import HeaderSearch from "@/features/search-header/ui/HeaderSearch";
-import Logo from "@/shared/ui/logo/ui/Logo";
+import Logo from "@/shared/ui/logo/Logo";
 import HeaderActions from "@/features/header-actions/ui/HeaderActions";
 
 const NAV_ITEMS = [

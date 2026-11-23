@@ -1,0 +1,131 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+
+  @media (min-width: 1024px) {
+    gap: 14px;
+    padding-top: 10px;
+  }
+}
+
+.primaryButton {
+  flex: 1;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 20px rgba(245, 166, 35, 0.25);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    background-color: var(--color-primary-fixed-dim);
+    box-shadow: 0 6px 28px rgba(245, 166, 35, 0.38);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  @media (min-width: 768px) {
+    flex: initial;
+    height: 44px;
+    padding: 0 22px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+}
+
+.secondaryButton {
+  flex: 1;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: rgba(41, 42, 47, 0.72);
+  backdrop-filter: blur(12px);
+  color: var(--color-on-surface);
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: inset 0 1px 0 0 var(--hairline-strong);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    background-color: var(--color-surface-container-high);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  @media (min-width: 768px) {
+    flex: initial;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+}
+
+.secondaryIcon {
+  color: var(--color-primary);
+
+  @media (min-width: 1024px) {
+    color: var(--color-secondary);
+  }
+}
+
+.infoButton {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(41, 42, 47, 0.65);
+  color: var(--color-secondary);
+  box-shadow: inset 0 1px 0 0 var(--hairline);
+
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+.connectionsLink {
+  display: none;
+
+  @media (min-width: 1024px) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--color-primary);
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: var(--color-primary-fixed);
+    }
+
+    &:hover .arrowIcon {
+      transform: translateX(4px);
+    }
+  }
+}
+
+.arrowIcon {
+  transition: transform 0.15s ease;
+}

@@ -14,7 +14,7 @@ export default function HeaderActions(){
             >
                 <Search size={14} className={styles.searchIcon}/>
                 <span>Search...</span>
-                <kbd className={styles.kbd}>⌘K</kbd>
+                <kbd className={styles.kbd}>⌘</kbd>
             </button>
 
             <button
