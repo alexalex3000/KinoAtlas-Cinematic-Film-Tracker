@@ -1,0 +1,28 @@
+.genrePill {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface-variant);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: var(--color-surface-container);
+    color: var(--color-on-surface);
+  }
+}
+
+.genrePillActive {
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font-weight: 600;
+  box-shadow: 0 0 12px rgba(245, 166, 35, 0.3);
+
+  &:hover {
+    background-color: var(--color-primary-container);
+    color: var(--color-on-primary-container);
+  }
+}
