@@ -8,6 +8,11 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 1px 0 0 var(--hairline);
+  transition: all 0.2s ease;
+
+  &:hover{
+    background-color: rgba(13, 14, 19);
+  }
 }
 
 .inner {
