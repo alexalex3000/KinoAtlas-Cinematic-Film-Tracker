@@ -1,0 +1,59 @@
+.hero {
+  position: relative;
+  width: 100%;
+  height: 260px;
+  margin-top: 64px;
+  overflow: hidden;
+  background-color: var(--color-surface-container-lowest);
+
+  @media (min-width: 768px) {
+    height: 360px;
+  }
+
+  @media (min-width: 1024px) {
+    height: 440px;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.4;
+  transform: scale(1.04);
+}
+
+.scrimVertical {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+                  to top,
+                  var(--color-surface-container-lowest) 0%,
+                  rgba(13, 14, 19, 0.7) 50%,
+                  rgba(13, 14, 19, 0.28) 100%
+  );
+}
+
+.scrimHorizontal {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+                  to right,
+                  var(--color-surface-container-lowest) 0%,
+                  transparent 50%,
+                  rgba(13, 14, 19, 0.8) 100%
+  );
+}
+
+.ambientGlow {
+  position: absolute;
+  bottom: -96px;
+  left: -48px;
+  width: 360px;
+  height: 360px;
+  border-radius: 9999px;
+  background-color: rgba(245, 166, 35, 0.1);
+  filter: blur(110px);
+  pointer-events: none;
+}

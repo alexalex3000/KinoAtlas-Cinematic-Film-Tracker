@@ -4,7 +4,7 @@ import {HideWatchedToggle} from "@/features/film-filter/ui/hide-watched-toogle/H
 import {ViewSwitcher} from "@/features/film-filter/ui/view-switcher/ViewSwitcher";
 import {MobileFilterButton} from "@/features/film-filter/ui/mobile-filter/MobileFilterButton";
 import ChangeGenreButtons from "@/features/film-filter/ui/ChangeGenreButtons/ChangeGenreButtons";
-import {DROPDOWNS} from "@/features/film-filter/model/constants";
+import {DROPDOWNS} from "@/entities/film/model/constants";
 import {FilmFilterParamsInit} from "@/features/film-filter/ui/FilmFilterParamsInit/FilmFilterParamsInit";
 
 export function FilmFilter() {

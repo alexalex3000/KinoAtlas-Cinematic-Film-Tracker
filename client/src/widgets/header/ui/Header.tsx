@@ -5,9 +5,9 @@ import Logo from "@/shared/ui/logo/Logo";
 import HeaderActions from "@/features/header-actions/ui/HeaderActions";
 
 const NAV_ITEMS = [
-    {href: "/", label: "Catalog"},
-    {href: "/library", label: "My Library"},
-    {href: "/atlas", label: "Atlas & Stats"},
+    {href: "/films", label: "Catalog"},
+    {href: "/films/library", label: "My Library"},
+    {href: "/films/atlas", label: "Atlas & Stats"},
 ];
 
 export function Header() {

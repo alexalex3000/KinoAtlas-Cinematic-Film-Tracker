@@ -1,6 +1,6 @@
 import styles from "./ChangeGenreButtons.module.scss";
 import {ChangeGenreButton} from "@/shared/ui/buttons/change-genre/ChangeGenreButton";
-import {GENRES} from "@/features/film-filter/model/constants";
+import {GENRES} from "@/entities/film/model/constants";
 
 export default function ChangeGenreButtons(){
     return (

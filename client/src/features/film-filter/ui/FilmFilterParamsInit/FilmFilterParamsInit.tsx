@@ -7,7 +7,7 @@ import {
     GENRES,
     view,
     watch,
-} from "@/features/film-filter/model/constants";
+} from "@/entities/film/model/constants";
 
 const VALID_PARAMS: Record<string, { defaultValue: string; allowed?: string[] }> = {
     genre: {

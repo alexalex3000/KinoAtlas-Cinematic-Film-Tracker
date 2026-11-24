@@ -4,7 +4,7 @@ import { LayoutGrid, List } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styles from "./ViewSwitcher.module.scss";
 import {useEffect} from "react";
-import {ViewType} from "@/features/film-filter/model/constants";
+import {ViewType} from "@/entities/film/model/constants";
 
 export function ViewSwitcher() {
     const searchParams = useSearchParams();
