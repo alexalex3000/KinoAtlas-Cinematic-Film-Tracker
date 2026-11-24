@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styles from "./HideWatchedToggle.module.scss";
 
@@ -16,15 +15,6 @@ export function HideWatchedToggle() {
         params.set("watch", isHidden ? "false" : "true");
         router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     };
-
-    useEffect(() => {
-        const watch = searchParams.get("watch");
-        if (watch !== "true" && watch !== "false") {
-            const params = new URLSearchParams(searchParams.toString());
-            params.set("watch", "false");
-            router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-        }
-    }, [searchParams, pathname, router]);
 
     return (
         <label className={styles.toggleWrap}>

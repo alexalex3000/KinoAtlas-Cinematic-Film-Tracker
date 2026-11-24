@@ -33,15 +33,6 @@ export function Dropdown({
     const selected = urlValue && options.includes(urlValue) ? urlValue : value;
 
     useEffect(() => {
-        const current = searchParams.get(paramKey);
-        if (!current || !options.includes(current)) {
-            const params = new URLSearchParams(searchParams.toString());
-            params.set(paramKey, value);
-            router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-        }
-    }, [searchParams, pathname, router, paramKey, value, options]);
-
-    useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
             if (
                 containerRef.current &&

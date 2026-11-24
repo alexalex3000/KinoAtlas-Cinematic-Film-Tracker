@@ -4,31 +4,8 @@ import {HideWatchedToggle} from "@/features/film-filter/ui/hide-watched-toogle/H
 import {ViewSwitcher} from "@/features/film-filter/ui/view-switcher/ViewSwitcher";
 import {MobileFilterButton} from "@/features/film-filter/ui/mobile-filter/MobileFilterButton";
 import ChangeGenreButtons from "@/features/film-filter/ui/ChangeGenreButtons/ChangeGenreButtons";
-
-
-const DROPDOWNS = [
-    {
-        key: "decade",
-        label: "Decade",
-        value: "2020s",
-        options: ["All Years", "2020s", "2010s", "2000s", "1990s", "Classic"],
-        hideOnMobile: true,
-    },
-    {
-        key: "min-rating",
-        label: "Min Rating",
-        value: "7.5+",
-        options: ["Any", "6.5", "7.0", "7.5", "8.0", "8.5"],
-        accent: true,
-        hideOnMobile: true,
-    },
-    {
-        key: "sort",
-        label: "Sort",
-        value: "Trending",
-        options: ["Trending", "Top Rated", "Newest", "Most Popular"],
-    },
-];
+import {DROPDOWNS} from "@/features/film-filter/model/constants";
+import {FilmFilterParamsInit} from "@/features/film-filter/ui/FilmFilterParamsInit/FilmFilterParamsInit";
 
 export function FilmFilter() {
     return (
@@ -55,6 +32,7 @@ export function FilmFilter() {
                         <HideWatchedToggle/>
                         <ViewSwitcher/>
                         <MobileFilterButton/>
+                        <FilmFilterParamsInit/>
                     </div>
                 </div>
             </div>
