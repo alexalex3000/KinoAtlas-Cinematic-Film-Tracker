@@ -1,0 +1,214 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.eyebrowPill {
+  padding: 4px 10px;
+  border-radius: 5px;
+  background-color: rgba(245, 166, 35, 0.14);
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.studio {
+  font-size: 12px;
+  color: var(--color-secondary);
+}
+
+.title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--color-on-surface);
+
+  @media (min-width: 768px) {
+    font-size: 46px;
+  }
+}
+
+.metaLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 13px;
+  color: var(--color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.metaDot {
+  color: var(--color-outline);
+}
+
+.ageTag {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background-color: var(--color-surface-container);
+  color: var(--color-on-surface);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.scoresRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.atlasScoreCard {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background-color: rgba(245, 166, 35, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(245, 166, 35, 0.3);
+}
+
+.starCircle {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  flex-shrink: 0;
+}
+
+.scoreLabel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.scoreValue {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreNum {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.scoreSub {
+  font-size: 11px;
+  color: var(--color-secondary);
+}
+
+.metricPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background-color: var(--color-surface-container-low);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricPrefix {
+  color: var(--color-secondary);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.metricVal {
+  color: var(--color-on-surface);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.metricSub {
+  color: var(--color-secondary);
+  font-size: 11px;
+}
+
+.trophyIcon {
+  color: var(--color-primary-container);
+  flex-shrink: 0;
+}
+
+.metricText {
+  color: var(--color-on-surface);
+  font-size: 12px;
+}
+
+.premiseCard {
+  padding: 20px;
+  border-radius: 14px;
+  background-color: var(--color-surface-container-low);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  @media (min-width: 768px) {
+    padding: 24px 28px;
+  }
+}
+
+.premiseLabel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-outline);
+}
+
+.synopsis {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--color-on-surface);
+
+  @media (min-width: 768px) {
+    font-size: 16px;
+  }
+}
+
+.productionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding-top: 6px;
+  font-size: 12px;
+  color: var(--color-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.productionValue {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}

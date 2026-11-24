@@ -1,5 +1,5 @@
 import {RefreshCw, SlidersHorizontal} from "lucide-react";
-import {FilmCard} from "@/entities/film/ui/FilmCard/FilmCard";
+import {FilmCard} from "@/shared/ui/FilmCard/FilmCard";
 import {Film} from "@/entities/film/model/types";
 import styles from "./FilmGrid.module.scss";
 
