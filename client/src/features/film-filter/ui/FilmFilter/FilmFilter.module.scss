@@ -16,7 +16,8 @@
 }
 
 .noColor{
-  background: inherit;
+  background-color: var(--color-background-opacity);
+  position: sticky;
 
   &:hover{
     background: inherit;

@@ -1,5 +1,6 @@
 :root {
   --color-background: #121318;
+  --color-background-opacity: rgba(18, 19, 24, 0.95);
   --color-on-background: #e3e1e9;
   --color-surface: #121318;
   --color-surface-dim: #121318;
