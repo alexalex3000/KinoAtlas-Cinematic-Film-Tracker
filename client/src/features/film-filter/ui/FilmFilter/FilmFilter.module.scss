@@ -15,6 +15,14 @@
   }
 }
 
+.noColor{
+  background: inherit;
+
+  &:hover{
+    background: inherit;
+  }
+}
+
 .inner {
   width: 100%;
   max-width: 1440px;

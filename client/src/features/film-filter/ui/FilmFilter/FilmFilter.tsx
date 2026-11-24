@@ -7,9 +7,13 @@ import ChangeGenreButtons from "@/features/film-filter/ui/ChangeGenreButtons/Cha
 import {DROPDOWNS} from "@/entities/film/model/constants";
 import {FilmFilterParamsInit} from "@/features/film-filter/ui/FilmFilterParamsInit/FilmFilterParamsInit";
 
-export function FilmFilter() {
+interface Props{
+    noColor?: boolean
+}
+
+export function FilmFilter({noColor}:Props) {
     return (
-        <section className={styles.bar}>
+        <section className={`${styles.bar} ${noColor ? styles.noColor : ""}`}>
             <div className={styles.inner}>
                <ChangeGenreButtons/>
 
