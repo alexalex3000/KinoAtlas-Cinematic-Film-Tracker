@@ -1,6 +1,7 @@
 .posterCard {
   position: relative;
-  width: 200px;
+  width: 100%;
+  max-width: 260px;
   aspect-ratio: 2 / 3;
   border-radius: 12px;
   overflow: hidden;
@@ -18,8 +19,15 @@
             0 0 32px rgba(245, 166, 35, 0.14);
   }
 
+  @media (min-width: 640px) and (max-width: 1023px) {
+    width: 240px;
+    max-width: none;
+    flex-shrink: 0;
+  }
+
   @media (min-width: 1024px) {
     width: 100%;
+    max-width: none;
   }
 }
 
@@ -43,13 +51,13 @@
 
 .posterBadges {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .posterTag {
@@ -60,9 +68,13 @@
   -webkit-backdrop-filter: blur(8px);
   font-size: 10px;
   color: var(--color-on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .posterDuration {
+  flex-shrink: 0;
   padding: 4px 8px;
   border-radius: 6px;
   background-color: rgba(13, 14, 19, 0.82);

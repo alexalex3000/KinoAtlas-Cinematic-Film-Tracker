@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Film } from "lucide-react";
 import styles from "./FilmBackground.module.scss";
 
 const BACKDROP_URL =
