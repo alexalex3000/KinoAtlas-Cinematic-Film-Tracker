@@ -11,6 +11,7 @@ import {
 import { Country, Film } from "@/entities/film/model/types";
 import {Coordinates, COUNTRY_COORDINATES} from "@/entities/film/model/county";
 import styles from "./Map.module.scss";
+import {MOCK_FILMS} from "@/entities/film/model/constants";
 
 const GEO_URL =
     "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
@@ -22,104 +23,6 @@ const MOCK_USER: { country: Country } = {
     country: "Russia",
 };
 
-const MOCK_FILMS: Film[] = [
-    {
-        id: "oppenheimer",
-        title: "Oppenheimer",
-        author: "Christopher Nolan",
-        date: new Date("2023-07-21"),
-        duration: 180,
-        postUrl: POSTER_URL,
-        rating: 8.9,
-        camera: "70mm IMAX",
-        genre: "Biography",
-        country: "United States",
-    },
-    {
-        id: "blade-runner-2049",
-        title: "Blade Runner 2049",
-        author: "Denis Villeneuve",
-        date: new Date("2017-10-06"),
-        duration: 164,
-        postUrl: POSTER_URL,
-        rating: 8.0,
-        camera: "Anamorphic",
-        genre: "Sci-Fi",
-        country: "United States",
-    },
-    {
-        id: "poor-things",
-        title: "Poor Things",
-        author: "Yorgos Lanthimos",
-        date: new Date("2023-12-08"),
-        duration: 141,
-        postUrl: POSTER_URL,
-        rating: 7.9,
-        camera: "35mm Film",
-        genre: "Drama",
-        country: "United Kingdom",
-    },
-    {
-        id: "past-lives",
-        title: "Past Lives",
-        author: "Celine Song",
-        date: new Date("2023-06-02"),
-        duration: 106,
-        postUrl: POSTER_URL,
-        rating: 8.0,
-        camera: "35mm Film",
-        genre: "Romance",
-        country: "South Korea",
-    },
-    {
-        id: "the-zone-of-interest",
-        title: "The Zone of Interest",
-        author: "Jonathan Glazer",
-        date: new Date("2023-12-15"),
-        duration: 105,
-        postUrl: POSTER_URL,
-        rating: 7.8,
-        camera: "Digital 4K",
-        genre: "Drama",
-        country: "United Kingdom",
-    },
-    {
-        id: "anatomy-of-a-fall",
-        title: "Anatomy of a Fall",
-        author: "Justine Triet",
-        date: new Date("2023-08-23"),
-        duration: 151,
-        postUrl: POSTER_URL,
-        rating: 7.7,
-        camera: "Digital 4K",
-        genre: "Thriller",
-        country: "France",
-    },
-    {
-        id: "challengers",
-        title: "Challengers",
-        author: "Luca Guadagnino",
-        date: new Date("2024-04-26"),
-        duration: 131,
-        postUrl: POSTER_URL,
-        rating: 7.6,
-        camera: "35mm Film",
-        genre: "Drama",
-        country: "Italy",
-    },
-    {
-        id: "the-boy-and-the-heron",
-        title: "The Boy and the Heron",
-        author: "Hayao Miyazaki",
-        date: new Date("2023-07-14"),
-        duration: 124,
-        postUrl: POSTER_URL,
-        rating: 8.4,
-        camera: "35mm Film",
-        genre: "Animation",
-        country: "Japan",
-    },
-];
 
 interface FilmLine {
     country: Country;

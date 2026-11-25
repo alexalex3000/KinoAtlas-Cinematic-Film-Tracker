@@ -1,3 +1,5 @@
+import {Actor} from "@/entities/actor/model/types";
+
 export type FilmCamera =
     | "70mm IMAX"
     | "35mm Film"
@@ -224,6 +226,7 @@ export interface Film {
     duration: number;
     postUrl: string;
     rating: number;
+    actors: Actor[],
     camera: FilmCamera;
     genre: FilmGenre;
     country: Country;
