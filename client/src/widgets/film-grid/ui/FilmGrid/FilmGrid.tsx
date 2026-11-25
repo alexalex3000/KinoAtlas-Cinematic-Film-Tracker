@@ -1,7 +1,7 @@
-import {RefreshCw, SlidersHorizontal} from "lucide-react";
-import {FilmCard} from "@/shared/ui/FilmCard/FilmCard";
+import {SlidersHorizontal} from "lucide-react";
 import {Film} from "@/entities/film/model/types";
 import styles from "./FilmGrid.module.scss";
+import FilmGridLayout from "@/entities/film/ui/FilmGridLayout/FilmGridLayout";
 
 const POSTER_URL =
     "https://lh3.googleusercontent.com/aida-public/AB6AXuCsbU9jbXtHuhyJIK8FLBq9KdxZc1sYD_WVwjSUk1zNIDFrTXFYE81B2P3cvSxWjU2BemjP_kh3k_x4D-sV7eMbyJL1_2pye4gtNR1XfuZk0XEf8Et415lWWT0s1glBJUA0Nf3hQ9ZtjnBHMwyuMohzJX3rXZ0yo8kyE5W_vqp6dNDJSs6o4BlkqxLJa8cPAheHE7Ofu8t8XE70zHP0k16gHadp27Mu4luxqiqO9bDl";
@@ -119,9 +119,6 @@ const MOCK_FILMS: Film[] = [
     },
 ];
 
-//TODO добавить ленивую подгрузку
-
-
 export function FilmGrid() {
     return (
         <section className={styles.section}>
@@ -139,11 +136,7 @@ export function FilmGrid() {
                 </div>
             </div>
 
-            <div className={styles.grid}>
-                {MOCK_FILMS.map((film) => (
-                    <FilmCard key={film.id} film={film} />
-                ))}
-            </div>
+            <FilmGridLayout films={MOCK_FILMS}/>
         </section>
     );
 }

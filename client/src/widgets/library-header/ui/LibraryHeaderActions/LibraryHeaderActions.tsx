@@ -1,6 +1,8 @@
 "use client"
 
 import styles from "./LibraryHeaderActions.module.scss"
+import Link from "next/link";
+import {usePathname} from "next/navigation";
 
 const TABS = [
     { key: "watched", label: "Watched", count: 142 },
@@ -9,14 +11,18 @@ const TABS = [
 ];
 
 export default function LibraryHeaderActions(){
+    const path = usePathname()
+
+    const lastKey = path.split("/").at(-1)
+
     return (
         <div className={styles.tabs}>
             {TABS.map((tab, index) => {
-                const isActive = index === 0;
+                const isActive = tab.key === lastKey;
                 return (
-                    <button
+                    <Link
                         key={tab.key}
-                        type="button"
+                        href={`/films/library/${tab.key}`}
                         className={
                             isActive ? `${styles.tab} ${styles.tabActive}` : styles.tab
                         }
@@ -31,7 +37,7 @@ export default function LibraryHeaderActions(){
                         >
                 {tab.count}
               </span>
-                    </button>
+                    </Link>
                 );
             })}
         </div>
