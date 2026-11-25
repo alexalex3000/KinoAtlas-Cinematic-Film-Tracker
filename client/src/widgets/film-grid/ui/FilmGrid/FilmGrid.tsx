@@ -6,7 +6,7 @@ import FilmGridLayout from "@/entities/film/ui/FilmGridLayout/FilmGridLayout";
 const POSTER_URL =
     "https://lh3.googleusercontent.com/aida-public/AB6AXuCsbU9jbXtHuhyJIK8FLBq9KdxZc1sYD_WVwjSUk1zNIDFrTXFYE81B2P3cvSxWjU2BemjP_kh3k_x4D-sV7eMbyJL1_2pye4gtNR1XfuZk0XEf8Et415lWWT0s1glBJUA0Nf3hQ9ZtjnBHMwyuMohzJX3rXZ0yo8kyE5W_vqp6dNDJSs6o4BlkqxLJa8cPAheHE7Ofu8t8XE70zHP0k16gHadp27Mu4luxqiqO9bDl";
 
-const MOCK_FILMS: Film[] = [
+export const MOCK_FILMS: Film[] = [
     {
         id: "oppenheimer",
         title: "Oppenheimer",
@@ -17,6 +17,7 @@ const MOCK_FILMS: Film[] = [
         rating: 8.9,
         camera: "70mm IMAX",
         genre: "Biography",
+        country: "United States",
     },
     {
         id: "blade-runner-2049",
@@ -28,6 +29,7 @@ const MOCK_FILMS: Film[] = [
         rating: 8.0,
         camera: "Anamorphic",
         genre: "Sci-Fi",
+        country: "United States",
     },
     {
         id: "poor-things",
@@ -39,6 +41,7 @@ const MOCK_FILMS: Film[] = [
         rating: 7.9,
         camera: "35mm Film",
         genre: "Drama",
+        country: "United Kingdom",
     },
     {
         id: "past-lives",
@@ -50,6 +53,7 @@ const MOCK_FILMS: Film[] = [
         rating: 8.0,
         camera: "35mm Film",
         genre: "Romance",
+        country: "South Korea",
     },
     {
         id: "the-zone-of-interest",
@@ -61,6 +65,7 @@ const MOCK_FILMS: Film[] = [
         rating: 7.8,
         camera: "Digital 4K",
         genre: "Drama",
+        country: "United Kingdom",
     },
     {
         id: "anatomy-of-a-fall",
@@ -72,6 +77,7 @@ const MOCK_FILMS: Film[] = [
         rating: 7.7,
         camera: "Digital 4K",
         genre: "Thriller",
+        country: "France",
     },
     {
         id: "challengers",
@@ -83,6 +89,7 @@ const MOCK_FILMS: Film[] = [
         rating: 7.6,
         camera: "35mm Film",
         genre: "Drama",
+        country: "Italy",
     },
     {
         id: "across-the-spider-verse",
@@ -94,6 +101,7 @@ const MOCK_FILMS: Film[] = [
         rating: 8.7,
         camera: "4K HDR ATMOS",
         genre: "Animation",
+        country: "United States",
     },
     {
         id: "killers-of-the-flower-moon",
@@ -105,20 +113,21 @@ const MOCK_FILMS: Film[] = [
         rating: 7.7,
         camera: "35mm Film",
         genre: "Crime",
+        country: "United States",
     },
     {
-        id: "everything-everywhere",
-        title: "Everything Everywhere",
-        author: "Daniels",
-        date: new Date("2022-03-25"),
-        duration: 139,
+        id: "the-boy-and-the-heron",
+        title: "The Boy and the Heron",
+        author: "Hayao Miyazaki",
+        date: new Date("2023-07-14"),
+        duration: 124,
         postUrl: POSTER_URL,
-        rating: 8.8,
-        camera: "Digital 4K",
-        genre: "Sci-Fi",
+        rating: 8.4,
+        camera: "35mm Film",
+        genre: "Animation",
+        country: "Japan",
     },
 ];
-
 export function FilmGrid() {
     return (
         <section className={styles.section}>

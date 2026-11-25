@@ -17,6 +17,7 @@ const MOCK_FILM: Film = {
     rating: 9.0,
     camera: "Anamorphic",
     genre: "Sci-Fi",
+    country: "United States",
 };
 
 const MOCK_COLLECTIONS: Collection[] = [

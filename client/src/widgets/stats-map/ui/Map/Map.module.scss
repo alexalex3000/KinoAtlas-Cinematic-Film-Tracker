@@ -1,0 +1,192 @@
+.card {
+  padding: 20px;
+  border-radius: 14px;
+  background-color: var(--color-surface-container-low);
+  box-shadow:
+          inset 0 1px 0 0 var(--hairline),
+          0 6px 20px rgba(0, 0, 0, 0.32);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+
+  @media (min-width: 768px) {
+    padding: 24px;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-outline);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-on-surface);
+}
+
+.exploredBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.exploredDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background-color: var(--color-primary-container);
+  box-shadow: 0 0 8px rgba(245, 166, 35, 0.85);
+}
+
+.mapBox {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border-radius: 10px;
+  overflow: hidden;
+  background-color: var(--color-surface-container-lowest);
+  background-image: radial-gradient(
+                  rgba(255, 255, 255, 0.06) 1px,
+                  transparent 1px
+  );
+  background-size: 18px 18px;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+
+  @media (min-width: 768px) {
+    height: 250px;
+  }
+}
+
+.mapSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.geography {
+  fill: #22242c;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 0.5;
+  outline: none;
+  transition: fill 0.15s ease, stroke 0.15s ease;
+
+  &:hover {
+    fill: #2c2f3a;
+    stroke: rgba(245, 166, 35, 0.35);
+    stroke-width: 0.6;
+  }
+
+  &:active {
+    fill: #2c2f3a;
+  }
+}
+
+.dominantPill {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 5;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background-color: rgba(13, 14, 19, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  font-size: 11px;
+  color: var(--color-secondary);
+}
+
+.dominantHighlight {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+
+.tooltip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: rgba(13, 14, 19, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow:
+          inset 0 0 0 1px rgba(245, 166, 35, 0.35),
+          0 8px 20px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipCountry {
+  color: var(--color-on-surface);
+  font-weight: 600;
+}
+
+.tooltipCount {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.statItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-outline);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statValue {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.statValueMuted {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-secondary);
+}
