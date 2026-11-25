@@ -1,0 +1,89 @@
+.card {
+  padding: 20px;
+  border-radius: 14px;
+  background-color: var(--color-surface-container-low);
+  box-shadow:
+          inset 0 1px 0 0 var(--hairline),
+          0 6px 20px rgba(0, 0, 0, 0.32);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+
+  @media (min-width: 768px) {
+    padding: 24px;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-outline);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--color-on-surface);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-secondary);
+}
+
+.highlight {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.count {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-outline);
+}
+
+.chartWrap {
+  width: 100%;
+  height: 220px;
+}
+
+.tooltip {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: rgba(13, 14, 19, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow:
+          inset 0 0 0 1px rgba(245, 166, 35, 0.3),
+          0 8px 24px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltipLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.tooltipValue {
+  font-size: 12px;
+  color: var(--color-on-surface);
+}
