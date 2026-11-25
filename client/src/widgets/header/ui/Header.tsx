@@ -7,7 +7,7 @@ import HeaderActions from "@/features/header-actions/ui/HeaderActions";
 const NAV_ITEMS = [
     {href: "/films/catalog", label: "Catalog"},
     {href: "/films/library", label: "My Library"},
-    {href: "/films/atlas", label: "Atlas & Stats"},
+    {href: "/films/stats", label: "Atlas & Stats"},
 ];
 
 export function Header() {
