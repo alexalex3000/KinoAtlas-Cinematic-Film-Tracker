@@ -4,6 +4,7 @@ import GraphCanvas from "@/features/graph-canvas/ui/GraphCanvas/GraphCanvas";
 import {TopMemberSlider} from "@/widgets/member-rating/ui/TopMemberSlider/TopMemberSlider";
 import {TopAuthors} from "@/widgets/member-rating/ui/TopAuthors/TopAuthors";
 import {TopActors} from "@/widgets/member-rating/ui/TopActors/TopActors";
+import StatsGraph from "@/widgets/stats-graph/ui/StatsGraph/StatsGraph";
 
 export default function StatsPage(){
     return (
@@ -24,6 +25,7 @@ export default function StatsPage(){
                     },
                 ]}
             />
+            <StatsGraph/>
         </div>
     )
 }
