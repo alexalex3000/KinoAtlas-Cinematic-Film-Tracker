@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import styles from "./FilmCard.module.scss";
 import FilmCardActions from "@/entities/film/ui/FilmCardActions/FilmCardActions";
 import { Film } from "@/entities/film/model/types";
+import Image from "next/image";
 
 interface Props {
     film: Film;
@@ -12,9 +13,11 @@ export function FilmCard({ film }: Props) {
     return (
         <article className={styles.card}>
             <div className={styles.posterWrap}>
-                <img
+                <Image
                     src={film.postUrl}
                     alt={film.title}
+                    fill
+                    sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw"
                     className={styles.posterImage}
                 />
                 <div className={styles.posterGradient} />

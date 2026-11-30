@@ -1,8 +1,9 @@
 import {StatsHeader} from "@/widgets/stats-header/ui/StatsHeader/StatsHeader";
 import MiniStats from "@/widgets/mini-stats/ui/MiniStats/MiniStats";
-import {TopActors} from "@/widgets/member-rating/ui/TopActors/TopActors";
+import GraphCanvas from "@/features/graph-canvas/ui/GraphCanvas/GraphCanvas";
 import {TopMemberSlider} from "@/widgets/member-rating/ui/TopMemberSlider/TopMemberSlider";
 import {TopAuthors} from "@/widgets/member-rating/ui/TopAuthors/TopAuthors";
+import {TopActors} from "@/widgets/member-rating/ui/TopActors/TopActors";
 
 export default function StatsPage(){
     return (
@@ -11,8 +12,16 @@ export default function StatsPage(){
             <MiniStats/>
             <TopMemberSlider
                 slides={[
-                    { key: "directors", label: "Directors", content: <TopAuthors/> },
-                    { key: "actors", label: "Actors", content: <TopActors /> },
+                    {
+                        key: "authors",
+                        label: "Directors",
+                        content: <TopAuthors />,
+                    },
+                    {
+                        key: "actors",
+                        label: "Actors",
+                        content: <TopActors />,
+                    },
                 ]}
             />
         </div>
