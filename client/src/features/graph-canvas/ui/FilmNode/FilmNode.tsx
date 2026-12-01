@@ -42,9 +42,7 @@ export function FilmNode({ data, selected }: NodeProps<FilmFlowNode>) {
                     />
                 )}
 
-                <Link href={"/films/catalog/1"}>
                     <FilmPoster />
-                </Link>
             </div>
 
             <Handle
