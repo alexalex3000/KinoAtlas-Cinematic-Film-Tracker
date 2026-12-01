@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Network, Star } from "lucide-react";
+import { ArrowRight, Star } from "lucide-react";
 import { Film } from "@/entities/film/model/types";
 import styles from "./FilmConnections.module.scss";
 import Image from "next/image";
