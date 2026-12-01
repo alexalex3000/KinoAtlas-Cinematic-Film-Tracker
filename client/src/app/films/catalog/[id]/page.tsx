@@ -1,4 +1,4 @@
-import { FilmBackground } from "@/entities/film/ui/FilmBackground/FilmBackground";
+import {Banner} from "@/shared/ui/Banner/Banner";
 import { FilmPoster } from "@/shared/ui/FilmPoster/FilmPoster";
 import { FilmQuickAnalysis } from "@/features/film-quick-analysis/FilmQuickAnalysis/FilmQuickAnalysis";
 import { FilmActors } from "@/widgets/film-actors/ui/FilmActors/FilmActors";
@@ -15,7 +15,7 @@ export default async function FilmPage({ params }: Props) {
 
     return (
         <div className={styles.page}>
-            <FilmBackground />
+            <Banner backdropUrl={"https://lh3.googleusercontent.com/aida-public/AB6AXuCbjLk8fhFZomPHDGiTkFu_D5KmEIhOz6nT6jbIiUo4yQdH6Yt11wT4-h7tNJ9oRhvJLf5E2XpZuLFPUcE2xwZNuZ6Ey8od47B3cfq6mAfGYI4QNM8g7zdzsy1Co31_bNx4vHznm2Y1JYqjuilwhsK9vpZRbuhg-_UEQKvZoky1ju_2cTTk_mtL9S-YXXUPjtTJ4Deb05-AC4q6PkUgQXCMeXBlltZGFsdmeDxbcEms"}/>
             <div className={styles.container}>
                 <aside className={styles.leftCol}>
                     <FilmPoster />
