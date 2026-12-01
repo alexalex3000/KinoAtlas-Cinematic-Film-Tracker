@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, Users } from "lucide-react";
 import styles from "./FilmActors.module.scss";
+import Image from "next/image";
 
 const INITIAL_COUNT = 6;
 
@@ -124,9 +125,11 @@ export function FilmActors() {
                 {visibleCast.map((person) => (
                     <div key={person.name} className={styles.card}>
                         <div className={styles.photoWrap}>
-                            <img
+                            <Image
                                 src={person.photo}
                                 alt={person.name}
+                                fill
+                                sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw"
                                 className={styles.photo}
                             />
                             {person.badge && (

@@ -13,7 +13,6 @@ export function FilmBackground() {
             <div className={styles.scrimVertical} />
             <div className={styles.scrimHorizontal} />
             <div className={styles.ambientGlow} />
-
         </section>
     );
 }

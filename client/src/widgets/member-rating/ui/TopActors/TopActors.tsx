@@ -2,6 +2,7 @@ import Link from "next/link";
 import {Star } from "lucide-react";
 import styles from "../styles.module.scss";
 import {mockActors} from "@/entities/actor/model/mock";
+import Image from "next/image";
 
 export function TopActors() {
     const sortedActors = [...mockActors]
@@ -39,8 +40,10 @@ export function TopActors() {
                 {String(index + 1).padStart(2, "0")}
               </span>
 
-                            <img
+                            <Image
                                 src={actor.avatar}
+                                width={38}
+                                height={38}
                                 alt={`${actor.name} ${actor.surname}`}
                                 className={styles.avatar}
                             />

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Network, Star } from "lucide-react";
 import { Film } from "@/entities/film/model/types";
 import styles from "./FilmConnections.module.scss";
+import Image from "next/image";
 
 type ConnectionFilm = Pick<
     Film,
@@ -84,9 +85,11 @@ export function FilmConnections() {
                         className={styles.card}
                     >
                         <div className={styles.posterWrap}>
-                            <img
+                            <Image
                                 src={film.postUrl}
                                 alt={film.title}
+                                fill
+                                sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw"
                                 className={styles.poster}
                             />
                             <span className={styles.ratingBadge}>

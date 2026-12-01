@@ -1,10 +1,14 @@
 import {Country, Film} from "@/entities/film/model/types";
+import {Actor} from "@/entities/actor/model/types";
+import {Author} from "@/entities/author/model/types";
 
 export interface User{
     id: string,
     name: string,
     surname: string,
-    favorites: Film[],
+    favoriteFilms: Film[],
+    favoriteActors: Actor[],
+    favoriteAuthors: Author[],
     watched: Film[],
     email: string,
     watchlist: Film[],

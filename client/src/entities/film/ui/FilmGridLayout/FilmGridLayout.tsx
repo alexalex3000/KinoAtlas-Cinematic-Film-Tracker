@@ -1,6 +1,6 @@
 import {Film} from "@/entities/film/model/types";
 import styles from "./FilmGridLayout.module.scss"
-import {FilmCard} from "@/shared/ui/FilmCard/FilmCard";
+import {FilmCard} from "@/entities/film/ui/FilmCard/FilmCard";
 
 interface Props{
     films: Film[]
