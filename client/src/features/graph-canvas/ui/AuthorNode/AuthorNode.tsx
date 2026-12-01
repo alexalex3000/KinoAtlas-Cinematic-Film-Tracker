@@ -39,6 +39,7 @@ export function AuthorNode({ data, selected }: NodeProps<AuthorFlowNode>) {
                         pageLabel="Director Page"
                         graphLabel="Author → Films"
                         onOpenGraph={() => onOpenGraph?.(person.id)}
+                        graphType={"author-film"}
                     />
                 )}
 

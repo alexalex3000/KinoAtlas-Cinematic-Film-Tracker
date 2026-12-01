@@ -16,7 +16,10 @@ import styles from "./GraphCanvas.module.scss";
 import {Graph} from "@/features/graph-canvas/model/types";
 import {UserNode} from "@/features/graph-canvas/ui/UserNode/UserNode";
 import {ActorNode} from "@/features/graph-canvas/ui/ActorNode/ActorNode";
-import {mockActors} from "@/entities/actor/model/mock";
+import {FilmNode} from "@/features/graph-canvas/ui/FilmNode/FilmNode";
+import {AuthorNode} from "@/features/graph-canvas/ui/AuthorNode/AuthorNode";
+import {nodeBuilder} from "@/features/graph-canvas/model/nodeBuilder";
+import {useGraphStore} from "@/widgets/stats-graph/model/GraphStore";
 
 interface Props {
     start: Graph;
@@ -26,48 +29,12 @@ interface Props {
 const nodeTypes: NodeTypes = {
     user: UserNode,
     actor: ActorNode,
+    film: FilmNode,
+    author: AuthorNode,
 };
 
-const initialNodes: Node[] = [
-    {
-        id: "user:me",
-        type: "user",
-        position: { x: 0, y: 0 },
-        data: {},
-    },
-    ...mockActors.map((person, index) => {
-        const angle = index * 2.39996
-        const radius = 60 + Math.sqrt(index + 1) * 50
-
-        return {
-            id: `actor:${person.id}`,
-            type: "actor",
-            position: {
-                x: Math.cos(angle) * radius,
-                y: Math.sin(angle) * radius,
-            },
-            data: {
-                person,
-                onOpenGraph: (id: string) => {
-                    console.log("open actor -> films:", id);
-                },
-            },
-        };
-    }),
-];
-
-const initialEdges: Edge[] = mockActors.map((person) => ({
-    id: `e-user-actor-${person.id}`,
-    source: "user:me",
-    target: `actor:${person.id}`,
-    type: "straight",
-    style: {
-        stroke: "rgba(255, 255, 255, 0.16)",
-        strokeWidth: 1.2,
-    },
-}));
-
 export default function GraphCanvas({ start, end }: Props) {
+    const [initialNodes, initialEdges] = nodeBuilder[`${start}-${end}`]?.() ?? [[], []]
     const [nodes, , onNodesChange] = useNodesState<Node>(initialNodes);
     const [edges, , onEdgesChange] = useEdgesState<Edge>(initialEdges);
 

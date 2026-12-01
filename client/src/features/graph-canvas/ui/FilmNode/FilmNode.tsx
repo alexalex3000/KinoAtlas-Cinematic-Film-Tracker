@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import { Star } from "lucide-react";
 import { Handle, Node, NodeProps, Position } from "@xyflow/react";
 import { Film } from "@/entities/film/model/types";
+import { FilmPoster } from "@/shared/ui/FilmPoster/FilmPoster";
 import { GraphNodeMenu } from "../GraphNodeMenu/GraphNodeMenu";
 import styles from "./FilmNode.module.scss";
+import Link from "next/link";
 
 export type FilmNodeData = {
     film: Film;
@@ -36,36 +36,15 @@ export function FilmNode({ data, selected }: NodeProps<FilmFlowNode>) {
                     <GraphNodeMenu
                         pageHref={`/films/${film.id}`}
                         pageLabel="Film Page"
-                        graphLabel="Film → Cast"
+                        graphLabel="Film-Cast"
                         onOpenGraph={() => onOpenGraph?.(film.id)}
+                        graphType={"film-actor"}
                     />
                 )}
 
-                <div className={styles.posterCard}>
-                    <Image
-                        src={film.postUrl}
-                        alt={film.title}
-                        fill
-                        sizes="164px"
-                        className={styles.posterImg}
-                    />
-                    <div className={styles.posterScrim} />
-
-                    <span className={styles.ratingBadge}>
-            <Star size={10} fill="currentColor" />
-            <span>{film.rating.toFixed(1)}</span>
-          </span>
-
-                    <div className={styles.posterFooter}>
-                        <span className={styles.posterTitle}>{film.title}</span>
-                        <div className={styles.posterBadges}>
-                            <span className={styles.posterTag}>{film.camera}</span>
-                            <span className={styles.posterDuration}>
-                {film.duration} MIN
-              </span>
-                        </div>
-                    </div>
-                </div>
+                <Link href={"/films/catalog/1"}>
+                    <FilmPoster />
+                </Link>
             </div>
 
             <Handle

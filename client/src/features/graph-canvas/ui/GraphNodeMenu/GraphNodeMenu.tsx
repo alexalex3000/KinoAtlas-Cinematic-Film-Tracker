@@ -3,20 +3,30 @@
 import Link from "next/link";
 import { ArrowUpRight, Network } from "lucide-react";
 import styles from "./GraphNodeMenu.module.scss";
+import {useGraphStore} from "@/widgets/stats-graph/model/GraphStore";
+import {Graph, GraphRelation} from "@/features/graph-canvas/model/types";
 
 interface Props {
     pageHref: string;
     pageLabel?: string;
-    graphLabel?: string;
+    graphLabel: string;
+    graphType: GraphRelation,
     onOpenGraph: () => void;
 }
 
-export function GraphNodeMenu({
-                                  pageHref,
-                                  pageLabel = "Open Page",
-                                  graphLabel = "Explore Graph",
-                                  onOpenGraph,
-                              }: Props) {
+export function GraphNodeMenu({pageHref, pageLabel = "Open Page", graphLabel = "Explore Graph", onOpenGraph, graphType}: Props) {
+    const setStart = useGraphStore(state => state.setStart)
+    const setEnd = useGraphStore(state => state.setEnd)
+
+    const handleClick = () => {
+        const [start, end] = graphType.split("-")
+
+        setStart(start as Graph)
+        setEnd(end as Graph)
+
+        onOpenGraph()
+    }
+
     return (
         <div
             className={`${styles.menu} nodrag nopan`}
@@ -29,7 +39,7 @@ export function GraphNodeMenu({
 
             <button
                 type="button"
-                onClick={onOpenGraph}
+                onClick={handleClick}
                 className={`${styles.item} ${styles.itemAccent}`}
             >
                 <span>{graphLabel}</span>
