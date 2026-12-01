@@ -1,0 +1,110 @@
+.posterCard {
+  position: relative;
+  width: 100%;
+  max-width: 260px;
+  aspect-ratio: 3 / 4;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: var(--color-surface-container-low);
+  box-shadow:
+          inset 0 0 0 1px var(--hairline),
+          0 20px 48px rgba(0, 0, 0, 0.65);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow:
+            inset 0 0 0 1px rgba(245, 166, 35, 0.35),
+            0 24px 56px rgba(0, 0, 0, 0.72),
+            0 0 32px rgba(245, 166, 35, 0.14);
+  }
+
+  @media (min-width: 640px) and (max-width: 1023px) {
+    width: 220px;
+    max-width: none;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 1024px) {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.posterImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.posterScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+                  to top,
+                  rgba(13, 14, 19, 0.9) 0%,
+                  transparent 45%
+  );
+  pointer-events: none;
+}
+
+.posterBadges {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.professions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.primaryBadge {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background-color: var(--color-primary-container);
+  color: var(--color-on-primary-container);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.secondaryBadge {
+  padding: 4px 8px;
+  border-radius: 5px;
+  background-color: rgba(13, 14, 19, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-on-surface);
+}
+
+.awardsBadge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background-color: rgba(13, 14, 19, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}

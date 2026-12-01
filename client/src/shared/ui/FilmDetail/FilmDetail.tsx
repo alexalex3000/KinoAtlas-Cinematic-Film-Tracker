@@ -1,57 +1,125 @@
-import {Star, Trophy} from "lucide-react";
+import { Star, Trophy } from "lucide-react";
+import { FilmGenre } from "@/entities/film/model/types";
 import styles from "./FilmDetail.module.scss";
 
-export function FilmDetail() {
+export type AgeRating = "G" | "PG" | "PG-13" | "R" | "NC-17";
+
+export interface FilmDetailProps {
+    genres: FilmGenre[];
+    studio: string[];
+    title: string;
+    date: Date;
+    duration: number;
+    ageRating: AgeRating;
+    director: string;
+    cinematographer?: string;
+    atlasRating: number;
+    atlasLogsCount: number;
+    tmdbRating: number;
+    tmdbVotesCount: number;
+    awards?: string;
+    synopsis: string;
+    production: string[];
+    budget?: number;
+    boxOffice?: number;
+}
+
+function formatDuration(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+}
+
+function formatCount(count: number): string {
+    if (count >= 1000) {
+        return `${(count / 1000).toFixed(1)}k`;
+    }
+    return String(count);
+}
+
+function formatCurrency(amount: number): string {
+    return `$${amount.toLocaleString("en-US")}`;
+}
+
+export function FilmDetail({
+                               genres,
+                               studio,
+                               title,
+                               date,
+                               duration,
+                               ageRating,
+                               director,
+                               cinematographer,
+                               atlasRating,
+                               atlasLogsCount,
+                               tmdbRating,
+                               tmdbVotesCount,
+                               awards,
+                               synopsis,
+                               production,
+                               budget,
+                               boxOffice,
+                           }: FilmDetailProps) {
     return (
         <div className={styles.wrapper}>
             <div className={styles.header}>
                 <div className={styles.eyebrowRow}>
-          <span className={styles.eyebrowPill}>
-            Neo-Noir · Sci-Fi Masterwork
-          </span>
-                    <span className={styles.studio}>A24 / Warner Bros / Alcon</span>
+                    <span className={styles.eyebrowPill}>{genres.join(" · ")}</span>
+                    {studio.length > 0 && (
+                        <span className={styles.studio}>{studio.join(" / ")}</span>
+                    )}
                 </div>
 
-                <h1 className={styles.title}>Blade Runner 2049</h1>
+                <h1 className={styles.title}>{title}</h1>
 
                 <div className={styles.metaLine}>
-                    <span>2017</span>
+                    <span>{date.getFullYear()}</span>
                     <span className={styles.metaDot}>·</span>
-                    <span>2h 44m</span>
+                    <span>{formatDuration(duration)}</span>
                     <span className={styles.metaDot}>·</span>
-                    <span className={styles.ageTag}>R</span>
+                    <span className={styles.ageTag}>{ageRating}</span>
                     <span className={styles.metaDot}>·</span>
-                    <span>Dir. Denis Villeneuve</span>
-                    <span className={styles.metaDot}>·</span>
-                    <span>DP: Roger Deakins</span>
+                    <span>Dir. {director}</span>
+                    {cinematographer && (
+                        <>
+                            <span className={styles.metaDot}>·</span>
+                            <span>DP: {cinematographer}</span>
+                        </>
+                    )}
                 </div>
 
                 <div className={styles.scoresRow}>
                     <div className={styles.atlasScoreCard}>
             <span className={styles.starCircle}>
-              <Star size={13} fill="currentColor"/>
+              <Star size={13} fill="currentColor" />
             </span>
                         <div>
                             <div className={styles.scoreLabel}>KinoAtlas Core</div>
                             <div className={styles.scoreValue}>
-                                <span className={styles.scoreNum}>8.9</span>
-                                <span className={styles.scoreSub}>/10 (3.4k logs)</span>
+                <span className={styles.scoreNum}>
+                  {atlasRating.toFixed(1)}
+                </span>
+                                <span className={styles.scoreSub}>
+                  /10 ({formatCount(atlasLogsCount)} logs)
+                </span>
                             </div>
                         </div>
                     </div>
 
                     <div className={styles.metricPill}>
                         <span className={styles.metricPrefix}>TMDB</span>
-                        <span className={styles.metricVal}>8.0</span>
-                        <span className={styles.metricSub}>/10 (16.2k)</span>
-                    </div>
-
-                    <div className={styles.metricPill}>
-                        <Trophy size={15} className={styles.trophyIcon}/>
-                        <span className={styles.metricText}>
-              2 Oscars (Cinematography, Visual Effects)
+                        <span className={styles.metricVal}>{tmdbRating.toFixed(1)}</span>
+                        <span className={styles.metricSub}>
+              /10 ({formatCount(tmdbVotesCount)})
             </span>
                     </div>
+
+                    {awards && (
+                        <div className={styles.metricPill}>
+                            <Trophy size={15} className={styles.trophyIcon} />
+                            <span className={styles.metricText}>{awards}</span>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -59,29 +127,32 @@ export function FilmDetail() {
                 <div className={styles.premiseLabel}>
                     Archival Log &amp; Narrative Premise
                 </div>
-                <p className={styles.synopsis}>
-                    Thirty years after the events of the original film, Officer K, a new
-                    blade runner for the Los Angeles Police Department, unearths a
-                    long-buried secret that has the potential to plunge what&apos;s left
-                    of society into chaos. His discovery leads him on a quest to find Rick
-                    Deckard, a former LAPD blade runner who has been missing for three
-                    decades.
-                </p>
+                <p className={styles.synopsis}>{synopsis}</p>
                 <div className={styles.productionRow}>
-          <span>
-            Production:{" "}
-              <strong className={styles.productionValue}>
-              Alcon Entertainment, Columbia Pictures
-            </strong>
-          </span>
-                    <span>
-            Budget:{" "}
-                        <strong className={styles.productionValue}>$150,000,000</strong>
-          </span>
-                    <span>
-            Box Office:{" "}
-                        <strong className={styles.productionValue}>$267,500,000</strong>
-          </span>
+                    {production.length > 0 && (
+                        <span>
+              Production:{" "}
+                            <strong className={styles.productionValue}>
+                {production.join(", ")}
+              </strong>
+            </span>
+                    )}
+                    {typeof budget === "number" && (
+                        <span>
+              Budget:{" "}
+                            <strong className={styles.productionValue}>
+                {formatCurrency(budget)}
+              </strong>
+            </span>
+                    )}
+                    {typeof boxOffice === "number" && (
+                        <span>
+              Box Office:{" "}
+                            <strong className={styles.productionValue}>
+                {formatCurrency(boxOffice)}
+              </strong>
+            </span>
+                    )}
                 </div>
             </section>
         </div>
