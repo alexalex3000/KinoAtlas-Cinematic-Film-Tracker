@@ -1,7 +1,6 @@
-"use client"
-
 import Link from "next/link";
 import styles from "./LoginForm.module.scss";
+import Input from "@/shared/ui/input/Input";
 
 export function LoginForm() {
     return (
@@ -55,23 +54,22 @@ export function LoginForm() {
                         </label>
                         <span className={styles.required}>REQUIRED</span>
                     </div>
-                    <div className={styles.inputWrap}>
-                        <span className={styles.inputIcon} aria-hidden="true">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
-                                <path d="M16 12v1a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                            </svg>
-                        </span>
-                        <input
-                            id="login-email"
-                            name="email"
-                            type="email"
-                            required
-                            autoComplete="email"
-                            placeholder="curator@kinoatlas.film"
-                            className={styles.input}
-                        />
-                    </div>
+                    <Input
+                        id="login-email"
+                        name="email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        placeholder="curator@kinoatlas.film"
+                        before={
+                            <span className={styles.inputIcon} aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7" />
+                                    <path d="M16 12v1a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                                </svg>
+                            </span>
+                        }
+                    />
                 </div>
 
                 <div className={styles.field}>
@@ -83,33 +81,21 @@ export function LoginForm() {
                             Forgot password?
                         </Link>
                     </div>
-                    <div className={styles.inputWrap}>
-                        <span className={styles.inputIcon} aria-hidden="true">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                <circle cx="8.5" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.7" />
-                                <path d="M12 12h9M18 12v3M15 12v2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-                            </svg>
-                        </span>
-                        <input
-                            id="login-password"
-                            name="password"
-                            type="password"
-                            required
-                            autoComplete="current-password"
-                            placeholder="••••••••••••"
-                            className={`${styles.input} ${styles.inputPassword}`}
-                        />
-                        <button
-                            type="button"
-                            className={styles.togglePassword}
-                            aria-label="Toggle password visibility"
-                        >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-                                <path d="M1.5 12C2.73 7.96 7 4.85 12 4.85S21.27 7.96 22.5 12c-1.23 4.04-5.5 7.15-10.5 7.15S2.73 16.04 1.5 12Z" stroke="currentColor" strokeWidth="1.7" />
-                                <circle cx="12" cy="12" r="2.75" stroke="currentColor" strokeWidth="1.7" />
-                            </svg>
-                        </button>
-                    </div>
+                    <Input
+                        id="login-password"
+                        name="password"
+                        type="password"
+                        required
+                        autoComplete="current-password"
+                        before={
+                            <span className={styles.inputIcon} aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="8.5" cy="12" r="3.5" stroke="currentColor" strokeWidth="1.7" />
+                                    <path d="M12 12h9M18 12v3M15 12v2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                                </svg>
+                            </span>
+                        }
+                    />
                 </div>
 
                 <label className={styles.checkboxRow}>

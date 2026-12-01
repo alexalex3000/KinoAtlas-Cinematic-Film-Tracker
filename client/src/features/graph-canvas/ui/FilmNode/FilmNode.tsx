@@ -2,7 +2,7 @@
 
 import { Handle, Node, NodeProps, Position } from "@xyflow/react";
 import { Film } from "@/entities/film/model/types";
-import { FilmPoster } from "@/shared/ui/FilmPoster/FilmPoster";
+import { FilmPoster } from "@/shared/ui/film-poster/FilmPoster";
 import { GraphNodeMenu } from "../GraphNodeMenu/GraphNodeMenu";
 import styles from "./FilmNode.module.scss";
 import Link from "next/link";

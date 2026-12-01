@@ -1,4 +1,4 @@
-import { Banner } from "@/shared/ui/Banner/Banner";
+import { Banner } from "@/shared/ui/banner/Banner";
 import { PersonFilmography } from "@/widgets/person-filmography/ui/PersonFilmography/PersonFilmography";
 import { mockActors } from "@/entities/actor/model/mock";
 import styles from "./styles.module.scss";

@@ -1,9 +1,9 @@
-import {Banner} from "@/shared/ui/Banner/Banner";
-import { FilmPoster } from "@/shared/ui/FilmPoster/FilmPoster";
+import {Banner} from "@/shared/ui/banner/Banner";
+import { FilmPoster } from "@/shared/ui/film-poster/FilmPoster";
 import { FilmQuickAnalysis } from "@/features/film-quick-analysis/FilmQuickAnalysis/FilmQuickAnalysis";
 import { FilmActors } from "@/widgets/film-actors/ui/FilmActors/FilmActors";
 import { FilmConnections } from "@/widgets/film-connections/ui/FilmConnections/FilmConnections";
-import { FilmDetail } from "@/shared/ui/FilmDetail/FilmDetail";
+import { FilmDetail } from "@/shared/ui/film-detail/FilmDetail";
 import styles from "./styles.module.scss";
 
 interface Props {
