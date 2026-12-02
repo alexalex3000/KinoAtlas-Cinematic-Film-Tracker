@@ -1,0 +1,7 @@
+export * from "../modules/user/user.schema"
+export * from "../modules/film/film.schema"
+export * from "../modules/auth/auth.schema"
+export * from "../modules/person/person.schema"
+export * from "../modules/collection/collection.schema"
+export * from "./enums"
+export * from "./relations"
