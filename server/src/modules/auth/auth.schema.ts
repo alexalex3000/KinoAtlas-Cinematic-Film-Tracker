@@ -8,8 +8,3 @@ export const sessionSchema = pgTable("session", {
     expiresAt: timestamp("expires_at", {withTimezone: true}).notNull(),
     createdAt: timestamp("created_at", {withTimezone: true}).defaultNow().notNull(),
 })
-
-export interface TokenPayload{
-    role: "user" | "admin",
-    id: string
-}

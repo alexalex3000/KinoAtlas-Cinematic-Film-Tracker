@@ -1,8 +1,9 @@
 import {config} from "dotenv";
 import jwt from "jsonwebtoken";
-import {sessionSchema, TokenPayload} from "./auth.schema";
+import {sessionSchema} from "./auth.schema";
 import {db} from "../../db";
 import {eq} from "drizzle-orm";
+import {TokenPayload} from "./auth.type";
 
 config({path: "server/.env.local"})
 
@@ -13,7 +14,7 @@ class TokenService{
     private readonly accessExpiresIn = process.env.JWT_ACCESS_EXPIRES_IN || "16m";
     private readonly refreshExpiresIn = process.env.JWT_REFRESH_EXPIRES_IN || "30d";
 
-    generateToken(payload: TokenPayload){
+    generateTokens(payload: TokenPayload){
         const accessToken = jwt.sign(payload, this.accessSecret, {
             expiresIn: this.accessExpiresIn as jwt.SignOptions["expiresIn"]
         })
@@ -26,11 +27,19 @@ class TokenService{
     }
 
     verifyAccessToken(token: string){
-        jwt.verify(token, this.accessSecret)
+        try{
+            return jwt.verify(token, this.accessSecret) as TokenPayload
+        } catch (e){
+          return null
+        }
     }
 
     verifyRefreshToken(token: string){
-        jwt.verify(token, this.refreshSecret)
+        try{
+            return jwt.verify(token, this.refreshSecret) as TokenPayload
+        } catch (e){
+            return null
+        }
     }
 
     async createSession(userId: string, refreshToken: string){
@@ -78,4 +87,15 @@ class TokenService{
             .delete(sessionSchema)
             .where(eq(sessionSchema.userId, userId))
     }
+
+    async findSession(refreshToken: string){
+        const [result] = await db
+            .select()
+            .from(sessionSchema)
+            .where(eq(sessionSchema.refreshToken, refreshToken))
+
+        return result ?? null
+    }
 }
+
+export const tokenServiceExample = new TokenService()
