@@ -1,6 +1,8 @@
 import {config} from "dotenv";
 import jwt from "jsonwebtoken";
-import {TokenPayload} from "./auth.schema";
+import {sessionSchema, TokenPayload} from "./auth.schema";
+import {db} from "../../db";
+import {eq} from "drizzle-orm";
 
 config({path: "server/.env.local"})
 
@@ -31,5 +33,49 @@ class TokenService{
         jwt.verify(token, this.refreshSecret)
     }
 
+    async createSession(userId: string, refreshToken: string){
+        const expiresAt = new Date()
+        const duration = Number.parseInt(this.refreshExpiresIn, 5)
+        expiresAt.setDate(expiresAt.getDate() + duration)
 
+        const [result] = await db
+            .insert(sessionSchema)
+            .values({
+                userId,
+                refreshToken,
+                expiresAt
+            })
+            .returning()
+
+        return result
+    }
+
+    async refreshSession(newRefreshToken: string, oldRefreshToken: string){
+        const expiresAt = new Date()
+        const duration = Number.parseInt(this.refreshExpiresIn, 5)
+        expiresAt.setDate(expiresAt.getDate() + duration)
+
+        const [result] = await db
+            .update(sessionSchema)
+            .set({
+                refreshToken: newRefreshToken,
+                expiresAt
+            })
+            .where(eq(sessionSchema.refreshToken, oldRefreshToken))
+            .returning()
+
+        return result
+    }
+
+    async deleteSession(refreshToken: string){
+        await db
+            .delete(sessionSchema)
+            .where(eq(sessionSchema.refreshToken, refreshToken))
+    }
+
+    async deleteAllSession(userId:string){
+        await db
+            .delete(sessionSchema)
+            .where(eq(sessionSchema.userId, userId))
+    }
 }
