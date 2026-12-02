@@ -70,7 +70,7 @@ export const nodeBuilder: Partial<Record<GraphRelation, () => [Node[], Edge[]]>>
                     data: {
                         person,
                         onOpenGraph: (id: string) => {
-                            console.log("open actor -> films:", id);
+                            console.log("open person -> films:", id);
                         },
                     },
                 };
@@ -244,7 +244,7 @@ export const nodeBuilder: Partial<Record<GraphRelation, () => [Node[], Edge[]]>>
                     data: {
                         person,
                         onOpenGraph: (id: string) => {
-                            console.log("open actor -> films:", id);
+                            console.log("open person -> films:", id);
                         },
                     },
                 };
