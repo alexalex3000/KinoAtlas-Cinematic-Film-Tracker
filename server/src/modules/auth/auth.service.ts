@@ -130,4 +130,14 @@ class AuthService{
     async logout(refreshToken: string){
         await tokenServiceExample.deleteSession(refreshToken)
     }
+
+    async deleteAccount(userId: string){
+        await tokenServiceExample.deleteAllSession(userId)
+
+        await db
+            .delete(userSchema)
+            .where(eq(userSchema.id, userId))
+    }
 }
+
+export const authServiceExample = new AuthService()
