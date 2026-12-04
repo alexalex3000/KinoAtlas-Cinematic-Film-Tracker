@@ -3,9 +3,6 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import {errorMiddleware} from "./middleware/error.middleware";
-import {z} from "zod";
-import {validateMiddleware} from "./middleware/validate.middleware";
-import {authExample} from "./modules/auth/auth.controller";
 
 dotenv.config()
 
