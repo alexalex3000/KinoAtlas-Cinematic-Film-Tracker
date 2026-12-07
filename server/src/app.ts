@@ -3,10 +3,12 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import {errorMiddleware} from "./middleware/error.middleware";
+import {authRoute} from "./modules/auth/auth.route";
 
 dotenv.config()
 
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000"
+const API_VERSION = "/api/v1"
 
 export const app = express()
 
@@ -21,6 +23,11 @@ app.use(
 
 app.use(express.json())
 app.use(cookieParser())
+
+app.use(
+    API_VERSION,
+    authRoute
+)
 
 app.use((req:Request, res: Response) => {
     res.status(404).json({
