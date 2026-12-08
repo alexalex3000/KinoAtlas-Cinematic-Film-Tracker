@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import {errorMiddleware} from "./middleware/error.middleware";
 import {authRoute} from "./modules/auth/auth.route";
+import {filmRoute} from "./modules/film/film.route";
 
 dotenv.config()
 
@@ -27,6 +28,11 @@ app.use(cookieParser())
 app.use(
     API_VERSION,
     authRoute
+)
+
+app.use(
+    API_VERSION,
+    filmRoute
 )
 
 app.use((req:Request, res: Response) => {
