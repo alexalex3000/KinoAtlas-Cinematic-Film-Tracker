@@ -1,6 +1,5 @@
 import {db} from "../../db";
-import {filmPersonSchema, filmSchema} from "./film.schema";
-import {personSchema} from "../person/person.schema";
+import {filmSchema} from "./film.schema";
 
 class FilmService{
     async getFilms(limit: number, pageNumber: number){
