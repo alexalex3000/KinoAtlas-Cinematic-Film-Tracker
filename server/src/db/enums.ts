@@ -1,5 +1,5 @@
 import {
-    pgEnum,
+    pgEnum, pgTable,
 } from "drizzle-orm/pg-core";
 
 
@@ -229,4 +229,6 @@ export const personRoleEnum = pgEnum("person_role", ["actor", "author"])
 export const filmRoleEnum = pgEnum("film_role", ["favorite", "watched", "wanted"])
 
 export const userRoleEnum = pgEnum("user_role", ["user", "admin"])
+
+export const oauthProviderEnum = pgEnum("oauth_provider", ["google", "github"]);
 

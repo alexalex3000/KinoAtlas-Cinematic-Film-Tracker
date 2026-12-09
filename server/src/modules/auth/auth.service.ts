@@ -64,6 +64,10 @@ class AuthService{
             throw new Error("Check your email or password");
         }
 
+        if (!user || !user.passwordHash) {
+            throw new Error("Check your email or password");
+        }
+
         const passwordVerified = await argon2.verify(user.passwordHash, data.password, {
             secret: this.pepper
         })
