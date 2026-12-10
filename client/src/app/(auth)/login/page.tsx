@@ -1,4 +1,4 @@
-import {LoginForm} from "@/features/login-form/ui/LoginForm/LoginForm";
+import {LoginForm} from "@/widgets/login-form/ui/LoginForm/LoginForm";
 
 export default function Page(){
     return (

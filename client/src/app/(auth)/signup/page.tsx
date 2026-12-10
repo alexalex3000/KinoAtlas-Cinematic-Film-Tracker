@@ -1,6 +1,6 @@
-import {SignUpForm} from "@/features/signup-form/ui/SignUpForm/SignUpForm";
+import {SignUpForm} from "@/widgets/signup-form/ui/SignUpForm/SignUpForm";
 
-export default function SignUpPage(){
+export default async function SignUpPage(){
     return (
         <SignUpForm/>
     )

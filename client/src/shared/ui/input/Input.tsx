@@ -1,13 +1,14 @@
 "use client";
 
-import styles from "@/features/signup-form/ui/SignUpForm/SignUpForm.module.scss";
-import { useState } from "react";
+import styles from "@/widgets/signup-form/ui/SignUpForm/SignUpForm.module.scss";
+import {ChangeEvent, Ref, useState} from "react";
 
 interface Props {
     id: string;
     type: "password" | "email" | "text";
     name: string;
     required?: boolean;
+    onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
     autoComplete?: string;
     before?: React.ReactNode;
     placeholder?: string;
@@ -20,6 +21,7 @@ export default function Input({
                                   required,
                                   autoComplete,
                                   placeholder,
+                                  onChange,
                                   before,
                               }: Props) {
     const [showPassword, setShowPassword] = useState(false);
@@ -38,6 +40,7 @@ export default function Input({
                 name={name}
                 type={resolvedType}
                 required={required}
+                onChange={onChange}
                 autoComplete={autoComplete}
                 placeholder={type === "password" ? "••••••••••••" : placeholder}
                 className={`${styles.input} ${type === "password" ? styles.inputPassword : ""}`}

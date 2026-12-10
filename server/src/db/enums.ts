@@ -1,7 +1,6 @@
 import {
-    pgEnum, pgTable,
+    pgEnum,
 } from "drizzle-orm/pg-core";
-
 
 export const countryEnum = pgEnum("country", [
     "Afghanistan",
