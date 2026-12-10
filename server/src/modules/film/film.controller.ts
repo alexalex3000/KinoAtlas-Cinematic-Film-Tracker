@@ -16,7 +16,9 @@ class FilmController{
 
             return res.status(200).json({
                 success: true,
-                films: result
+                data: {
+                    films: result
+                }
             })
         } catch (e){
             next(e)

@@ -14,3 +14,13 @@ export interface User{
     watchlist: Film[],
     country: Country
 }
+
+export interface AuthUser {
+    id: string;
+    name: string;
+    surname: string | null;
+    email: string;
+    logoUrl: string | null;
+    country: Country | null;
+    role: "user" | "admin";
+}

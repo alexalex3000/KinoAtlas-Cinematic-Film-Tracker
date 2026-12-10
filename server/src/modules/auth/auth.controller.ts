@@ -48,7 +48,9 @@ class AuthController {
 
             res.status(200).json({
                 success: true,
-                user: result.user,
+                data: {
+                    user: result.user
+                },
             });
         } catch (e) {
             next(e);
@@ -64,7 +66,9 @@ class AuthController {
 
             res.status(200).json({
                 success: true,
-                user: result.user,
+                data: {
+                    user: result.user
+                },
             });
         } catch (e) {
             next(e);
@@ -129,7 +133,9 @@ class AuthController {
             if (!refreshToken) {
                 return res.status(401).json({
                     success: false,
-                    message: "Unauthorized",
+                    error: {
+                        message: "Unauthorized"
+                    },
                 });
             }
 
@@ -148,7 +154,9 @@ class AuthController {
 
             return res.status(401).json({
                 success: false,
-                message: e instanceof Error ? e.message : "Invalid or expired session",
+                error: {
+                    message: e instanceof Error ? e.message : "Invalid or expired session"
+                },
             });
         }
     }
@@ -166,7 +174,9 @@ class AuthController {
 
             return res.status(200).json({
                 success: true,
-                message: "Logged out from current device",
+                data: {
+                    message: "Logged out from current device"
+                },
             });
         } catch (e) {
             next(e);
@@ -184,7 +194,9 @@ class AuthController {
 
             return res.status(200).json({
                 success: true,
-                message: "Account successful deleted",
+                data: {
+                    message: "Account successful deleted"
+                },
             });
         } catch (e) {
             next(e);

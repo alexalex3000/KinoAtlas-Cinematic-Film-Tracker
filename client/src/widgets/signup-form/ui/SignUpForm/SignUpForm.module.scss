@@ -50,6 +50,11 @@
   color: rgba(227, 225, 233, 0.65);
 }
 
+.nameRow{
+  display: flex;
+  gap: 15px;
+}
+
 .divider {
   position: relative;
   display: flex;
@@ -87,6 +92,27 @@
   gap: 16px;
 }
 
+.nameRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+
+  @media (min-width: 480px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+.serverError {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  background-color: rgba(255, 107, 107, 0.1);
+  color: var(--color-error);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -118,6 +144,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+.inputField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .inputWrap {
   position: relative;
   display: flex;
@@ -142,7 +174,7 @@
   color: var(--color-on-surface);
   font-size: 14px;
   outline: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 
   &::placeholder {
     color: rgba(227, 225, 233, 0.34);
@@ -152,6 +184,24 @@
     background-color: var(--color-surface-container);
     border-color: var(--color-primary-container);
   }
+}
+
+.inputError {
+  border-color: rgba(255, 107, 107, 0.72);
+  background-color: rgba(255, 107, 107, 0.05);
+
+  &:focus {
+    background-color: var(--color-surface-container);
+    border-color: #ff6b6b;
+    box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.14);
+  }
+}
+
+.errorText {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--color-error);
 }
 
 .inputPassword {
@@ -294,6 +344,11 @@
   }
 }
 
+.checkboxError {
+  border-color: rgba(255, 107, 107, 0.8);
+  background-color: rgba(255, 107, 107, 0.08);
+}
+
 .checkboxLabel {
   font-size: 12px;
   line-height: 1.5;
@@ -332,8 +387,13 @@
     background-color: #ffb955;
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: scale(0.99);
+  }
+
+  &:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
   }
 }
 
@@ -389,6 +449,11 @@
 .countryButtonOpen {
   background-color: var(--color-surface-container);
   border-color: var(--color-primary-container);
+}
+
+.countryButtonError {
+  border-color: rgba(255, 107, 107, 0.72);
+  background-color: rgba(255, 107, 107, 0.05);
 }
 
 .countryPlaceholder {
@@ -449,7 +514,7 @@
 .countrySearchInput {
   width: 100%;
   height: 36px;
-  padding: 0 10px 0 32px;
+  padding: 0 30px 0 32px;
   border-radius: 7px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background-color: var(--color-surface-container-low);
@@ -466,12 +531,34 @@
   }
 }
 
+.countrySearchClear {
+  position: absolute;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-outline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-on-surface);
+    background-color: var(--color-surface-container-high);
+  }
+}
+
 .countryList {
   max-height: 220px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
 }
 
 .countryOption {
@@ -494,6 +581,11 @@
     background-color: var(--color-surface-container-high);
     color: var(--color-on-surface);
   }
+}
+
+.countryOptionHighlighted {
+  background-color: var(--color-surface-container-high);
+  color: var(--color-on-surface);
 }
 
 .countryOptionActive {

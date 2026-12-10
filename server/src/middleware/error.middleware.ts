@@ -15,7 +15,7 @@ export const errorMiddleware = (err: Error, req: Request, res: Response, next: N
     if (err instanceof ZodError) {
         return res.status(400).json({
             success: false,
-            errors: err.issues.map((issue) => ({
+            error: err.issues.map((issue) => ({
                 field: issue.path.join("."),
                 message: issue.message,
             })),
@@ -25,9 +25,11 @@ export const errorMiddleware = (err: Error, req: Request, res: Response, next: N
     if (err instanceof HttpError) {
         return res.status(err.statusCode).json({
             success: false,
-            message: err.message,
+            error: {
+                message: err.message,
+            }
         });
     }
 
-    res.status(500).json({success: false, message: err.message ?? "Something went wrong"});
+    res.status(500).json({success: false, error: {message: err.message ?? "Something went wrong"}});
 }
