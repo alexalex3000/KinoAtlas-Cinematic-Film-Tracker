@@ -1,17 +1,14 @@
-import {config} from "dotenv";
 import jwt from "jsonwebtoken";
 import {sessionSchema} from "./auth.schema";
 import {db} from "../../db";
-import {eq} from "drizzle-orm";
+import {and, eq, gt} from "drizzle-orm";
 import {TokenPayload} from "./auth.type";
-
-config({path: "server/.env.local"})
 
 
 class TokenService{
     private readonly accessSecret = process.env.JWT_ACCESS_SECRET || "access_secret";
     private readonly refreshSecret = process.env.JWT_REFRESH_SECRET || "refresh_secret";
-    private readonly accessExpiresIn = process.env.JWT_ACCESS_EXPIRES_IN || "16m";
+    private readonly accessExpiresIn = process.env.JWT_ACCESS_EXPIRES_IN || "15m";
     private readonly refreshExpiresIn = process.env.JWT_REFRESH_EXPIRES_IN || "30d";
 
     generateTokens(payload: TokenPayload){
@@ -27,11 +24,7 @@ class TokenService{
     }
 
     verifyAccessToken(token: string){
-        try{
-            return jwt.verify(token, this.accessSecret) as TokenPayload
-        } catch (e){
-          return null
-        }
+        return jwt.verify(token, this.accessSecret) as TokenPayload
     }
 
     verifyRefreshToken(token: string){
@@ -44,7 +37,7 @@ class TokenService{
 
     async createSession(userId: string, refreshToken: string){
         const expiresAt = new Date()
-        const duration = Number.parseInt(this.refreshExpiresIn, 5)
+        const duration = Number.parseInt(this.refreshExpiresIn, 10)
         expiresAt.setDate(expiresAt.getDate() + duration)
 
         const [result] = await db
@@ -61,7 +54,7 @@ class TokenService{
 
     async refreshSession(newRefreshToken: string, oldRefreshToken: string){
         const expiresAt = new Date()
-        const duration = Number.parseInt(this.refreshExpiresIn, 5)
+        const duration = Number.parseInt(this.refreshExpiresIn, 10)
         expiresAt.setDate(expiresAt.getDate() + duration)
 
         const [result] = await db
@@ -92,7 +85,7 @@ class TokenService{
         const [result] = await db
             .select()
             .from(sessionSchema)
-            .where(eq(sessionSchema.refreshToken, refreshToken))
+            .where(and(eq(sessionSchema.refreshToken, refreshToken), gt(sessionSchema.expiresAt, new Date())))
 
         return result ?? null
     }

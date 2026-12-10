@@ -1,6 +1,16 @@
 import {Request, Response, NextFunction} from "express";
 import {ZodError} from "zod";
 
+export class HttpError extends Error {
+    constructor(
+        public readonly statusCode: number,
+        message: string
+    ) {
+        super(message);
+        this.name = "HttpError";
+    }
+}
+
 export const errorMiddleware = (err: Error, req: Request, res: Response, next: NextFunction) => {
     if (err instanceof ZodError) {
         return res.status(400).json({
@@ -9,6 +19,13 @@ export const errorMiddleware = (err: Error, req: Request, res: Response, next: N
                 field: issue.path.join("."),
                 message: issue.message,
             })),
+        });
+    }
+
+    if (err instanceof HttpError) {
+        return res.status(err.statusCode).json({
+            success: false,
+            message: err.message,
         });
     }
 

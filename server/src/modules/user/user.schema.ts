@@ -16,7 +16,7 @@ export const userSchema = pgTable("user", {
     },
     (table) => ([
         check("user_name_min_length", sql`char_length(${table.name}) >= 3`),
-        check("user_surname_min_length", sql`char_length(${table.surname} IS NULL OR char_length(${table.surname}) >= 3`),
+        check("user_surname_min_length", sql`${table.surname} IS NULL OR char_length(${table.surname}) >= 3`),
     ])
 )
 

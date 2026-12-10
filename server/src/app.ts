@@ -1,12 +1,9 @@
 import express, {Request, Response} from 'express';
-import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import {errorMiddleware} from "./middleware/error.middleware";
 import {authRoute} from "./modules/auth/auth.route";
 import {filmRoute} from "./modules/film/film.route";
-
-dotenv.config()
 
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3000"
 const API_VERSION = "/api/v1"
@@ -26,7 +23,7 @@ app.use(express.json())
 app.use(cookieParser())
 
 app.use(
-    API_VERSION,
+    `${API_VERSION}/auth`,
     authRoute
 )
 

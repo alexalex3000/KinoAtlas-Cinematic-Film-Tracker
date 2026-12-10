@@ -38,7 +38,6 @@ export const loginValidate = z.object({
         .string()
         .min(1, "Password is required")
         .max(72, "Password must be at most 72 characters"),
-    remember: z.boolean().optional().default(false),
 });
 
 export type LoginType = z.infer<typeof loginValidate>;
