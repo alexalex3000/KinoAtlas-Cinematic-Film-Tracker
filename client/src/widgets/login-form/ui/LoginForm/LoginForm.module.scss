@@ -317,3 +317,13 @@
     color: var(--color-primary-container);
   }
 }
+
+.serverError {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  background-color: rgba(255, 107, 107, 0.1);
+  color: var(--color-error);
+  font-size: 13px;
+  line-height: 1.4;
+}

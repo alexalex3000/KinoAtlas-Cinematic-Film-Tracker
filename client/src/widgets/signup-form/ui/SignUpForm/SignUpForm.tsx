@@ -594,6 +594,3 @@ export function SignUpForm() {
         </div>
     );
 }
-
-
-//TODO разобраться с кэшированием в NEXT JS

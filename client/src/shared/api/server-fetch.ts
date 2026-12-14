@@ -92,12 +92,12 @@ export async function serverFetch<T>(
         } catch {}
     }
 
-    if (response.status === 401) {
-        throw new Error('Unauthorized');
-    }
-
     const text = await response.text();
     let result: any = null;
+
+    console.log(response)
+
+    console.log(text)
 
     if (text) {
         try {
@@ -108,7 +108,13 @@ export async function serverFetch<T>(
     }
 
     if (!response.ok) {
-        throw new Error(result?.message || `Request failed with status ${response.status}`);
+        throw new Error(
+            result?.message ||
+                result?.error?.message ||
+                (response.status === 401
+                    ? 'Unauthorized'
+                    : `Request failed with status ${response.status}`)
+        );
     }
 
     return result as T;
