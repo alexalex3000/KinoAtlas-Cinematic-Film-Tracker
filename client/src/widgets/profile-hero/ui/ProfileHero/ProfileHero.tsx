@@ -45,10 +45,6 @@ export function ProfileHero() {
 
     return (
         <section className={styles.hero}>
-            <div className={styles.eyebrow}>
-                <span className={styles.eyebrowDot}/>
-                <span>CURATOR ARCHIVE</span>
-            </div>
 
             <div className={styles.card}>
                 <div className={styles.top}>
