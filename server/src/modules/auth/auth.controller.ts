@@ -130,6 +130,8 @@ class AuthController {
         try {
             const {refreshToken} = req.cookies;
 
+            console.log(refreshToken)
+
             if (!refreshToken) {
                 return res.status(401).json({
                     success: false,

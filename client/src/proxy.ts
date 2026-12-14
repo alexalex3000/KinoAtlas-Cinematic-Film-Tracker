@@ -16,6 +16,45 @@ export async function proxy(request: NextRequest) {
         if (accessAlive) {
             return NextResponse.redirect(new URL('/films/catalog', request.url));
         }
+
+        if (refreshToken && refreshAlive) {
+            try {
+                const refreshRes = await fetch(`${BACKEND_URL}/auth/refresh`, {
+                    method: 'POST',
+                    headers: {
+                        Cookie: request.headers.get('cookie') || `refreshToken=${refreshToken}`,
+                    },
+                    cache: 'no-store',
+                });
+
+                console.log(request.headers.get('cookie') || `refreshToken=${refreshToken}`)
+
+                if (refreshRes.ok) {
+                    const setCookies = refreshRes.headers.getSetCookie();
+
+                    const updatedCookies = new Map<string, string>();
+                    request.cookies.getAll().forEach((c) => updatedCookies.set(c.name, c.value));
+
+                    setCookies.forEach((cookieStr) => {
+                        const [nameValue] = cookieStr.split(';');
+                        const [name, ...valParts] = nameValue.split('=');
+                        if (name && valParts.length > 0) {
+                            updatedCookies.set(name.trim(), valParts.join('=').trim());
+                        }
+                    });
+
+                    const response = NextResponse.redirect(new URL('/films/catalog', request.url));
+
+                    setCookies.forEach((cookieStr) => {
+                        response.headers.append('Set-Cookie', cookieStr);
+                    });
+                    return response
+                }
+            } catch (error) {
+                console.error('[Middleware] Refresh fetch failed:', error);
+            }
+        }
+
         return NextResponse.next();
     }
 
