@@ -127,5 +127,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/films/:path*', '/login', '/signup'],
+    matcher: ['/films/:path*', '/profile', '/profile/:path*', '/login', '/signup']
 };

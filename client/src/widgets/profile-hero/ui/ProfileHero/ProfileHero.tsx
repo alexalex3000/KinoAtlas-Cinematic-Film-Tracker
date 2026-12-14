@@ -2,6 +2,7 @@
 
 import {Camera, Globe, LogOut} from "lucide-react";
 import styles from "./ProfileHero.module.scss";
+import {useUserStore} from "@/entities/user/model/user-store";
 
 const MOCK_USER = {
     name: "Jean-Luc",
@@ -42,6 +43,10 @@ export function ProfileHero() {
     const handleEditAvatar = () => {
         document.getElementById("profile")?.scrollIntoView({behavior: "smooth"});
     };
+
+    const userdemo = useUserStore(state => state.user)
+
+    console.log(userdemo)
 
     return (
         <section className={styles.hero}>

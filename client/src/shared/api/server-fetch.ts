@@ -95,10 +95,6 @@ export async function serverFetch<T>(
     const text = await response.text();
     let result: any = null;
 
-    console.log(response)
-
-    console.log(text)
-
     if (text) {
         try {
             result = JSON.parse(text);

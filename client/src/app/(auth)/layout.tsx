@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AuthShowcase } from "@/widgets/auth-showcase/ui/AuthShowcase/AuthShowcase";
 import styles from "./style.module.scss";
 
-export default function AuthLayout({children}: { children: React.ReactNode; }) {
+export default async function AuthLayout({children}: { children: React.ReactNode; }) {
     return (
         <main className={styles.layout}>
             <AuthShowcase />
