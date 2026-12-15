@@ -1,6 +1,9 @@
 import {Router} from "express";
 import {authMiddleware} from "../../middleware/auth.middleware";
 import {userControllerExample} from "./user.controller";
+import {validateMiddleware} from "../../middleware/validate.middleware";
+import {avatarFileValidate, userValidate} from "./user.type";
+import {uploadAvatarMiddleware} from "../../middleware/upload.middleware";
 
 export const userRoute = Router()
 
@@ -11,3 +14,11 @@ userRoute
 userRoute
     .route("/me/stats")
     .get(authMiddleware, userControllerExample.getMeStats)
+
+userRoute
+    .route("/me")
+    .patch(authMiddleware, validateMiddleware({body: userValidate}), userControllerExample.changeMe)
+
+userRoute
+    .route("/me/avatar")
+    .patch(authMiddleware, uploadAvatarMiddleware, validateMiddleware({ file: avatarFileValidate }), userControllerExample.updateMyAvatar)

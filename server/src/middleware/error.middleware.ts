@@ -1,5 +1,6 @@
 import {Request, Response, NextFunction} from "express";
 import {ZodError} from "zod";
+import {MulterError} from "multer";
 
 export class HttpError extends Error {
     constructor(
@@ -19,6 +20,18 @@ export const errorMiddleware = (err: Error, req: Request, res: Response, next: N
                 field: issue.path.join("."),
                 message: issue.message,
             })),
+        });
+    }
+
+    if (err instanceof MulterError) {
+        const message =
+            err.code === "LIMIT_FILE_SIZE"
+                ? "File size exceeds 5MB limit"
+                : err.message;
+
+        return res.status(400).json({
+            success: false,
+            error: { message },
         });
     }
 

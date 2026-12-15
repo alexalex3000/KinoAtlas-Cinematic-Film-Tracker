@@ -22,24 +22,29 @@ import {
 import { countries, Country } from "@/entities/film/model/types";
 import styles from "./ProfileInfo.module.scss";
 import Image from "next/image";
-
-const MOCK_USER = {
-    name: "Jean-Luc",
-    surname: "Godard",
-    email: "curator@kinoatlas.film",
-    country: "France" as Country | null,
-    logoUrl: null as string | null,
-};
+import {useUserStore} from "@/entities/user/model/user-store";
+import {AuthUser} from "@/entities/user/model/types";
 
 export function ProfileInfo() {
-    const [name, setName] = useState(MOCK_USER.name);
-    const [surname, setSurname] = useState(MOCK_USER.surname ?? "");
-    const [email, setEmail] = useState(MOCK_USER.email);
-    const [selectedCountry, setSelectedCountry] = useState<Country | "">(
-        MOCK_USER.country ?? ""
-    );
-    const [avatarUrl, setAvatarUrl] = useState<string | null>(MOCK_USER.logoUrl);
+    const user = useUserStore(state => state.user)
 
+    if(!user){
+        return null
+    }
+
+    return (
+        <ProfileInfoForm user={user}/>
+    )
+}
+
+interface Props{
+    user: AuthUser
+}
+
+function ProfileInfoForm({user}: Props){
+    const {name, surname, email, country, logoUrl} = user
+
+    const [selectedCountry, setSelectedCountry] = useState<Country | "">(country ?? "")
     const [isCountryOpen, setIsCountryOpen] = useState(false);
     const [countryQuery, setCountryQuery] = useState("");
     const [activeCountryIndex, setActiveCountryIndex] = useState(0);
@@ -135,19 +140,19 @@ export function ProfileInfo() {
                         Manage your public curator identity and regional archive preferences.
                     </p>
                 </div>
-           </div>
+            </div>
 
             <form className={styles.form}>
                 <div className={styles.avatarRow}>
                     <div className={styles.avatarInfo}>
                         <div className={styles.avatarPreview}>
-                            {avatarUrl ? (
+                            {logoUrl ? (
                                 <Image
-                                    src={avatarUrl}
+                                    src={logoUrl}
                                     alt="Avatar preview"
                                     fill
                                     sizes="(min-width: 640px) 56px, 44px"
-                                    unoptimized={avatarUrl.startsWith("blob:")}
+                                    unoptimized={logoUrl.startsWith("blob:")}
                                     className={styles.avatarImg}
                                 />
                             ) : (
@@ -181,7 +186,7 @@ export function ProfileInfo() {
                         <button
                             type="button"
                             onClick={handleRemoveAvatar}
-                            disabled={!avatarUrl}
+                            disabled={!logoUrl}
                             className={styles.removeAvatarBtn}
                         >
                             Remove
@@ -200,8 +205,6 @@ export function ProfileInfo() {
                                 id="profile-name"
                                 name="name"
                                 type="text"
-                                value={name}
-                                onChange={(e) => setName(e.target.value)}
                                 minLength={3}
                                 maxLength={20}
                                 required
@@ -221,8 +224,6 @@ export function ProfileInfo() {
                                 id="profile-surname"
                                 name="surname"
                                 type="text"
-                                value={surname}
-                                onChange={(e) => setSurname(e.target.value)}
                                 minLength={3}
                                 maxLength={20}
                                 placeholder="Godard"
@@ -248,8 +249,6 @@ export function ProfileInfo() {
                             id="profile-email"
                             name="email"
                             type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
                             required
                             placeholder="curator@kinoatlas.film"
                             className={styles.input}

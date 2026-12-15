@@ -2,6 +2,7 @@ import {db} from "../../db";
 import {userSchema} from "./user.schema";
 import {eq} from "drizzle-orm";
 import {collectionSchema} from "../collection/collection.schema";
+import {User} from "./user.type";
 
 class UserService{
     async getUserById(id: string){
@@ -51,6 +52,30 @@ class UserService{
         }
 
         return result || null
+    }
+
+    async changeUser(id: string, userData: Partial<User>){
+        const [updatedUser] = await db
+            .update(userSchema)
+            .set({
+                ...userData
+            })
+            .where(eq(userSchema.id, id))
+            .returning()
+
+        return updatedUser || null
+    }
+
+    async changeAvatar(id: string, logoUrl: string){
+        const [updatedUser] = await db
+            .update(userSchema)
+            .set({
+                logoUrl
+            })
+            .where(eq(userSchema.id, id))
+            .returning()
+
+        return updatedUser || null
     }
 }
 

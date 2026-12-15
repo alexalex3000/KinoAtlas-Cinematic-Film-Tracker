@@ -231,3 +231,4 @@ export const userRoleEnum = pgEnum("user_role", ["user", "admin"])
 
 export const oauthProviderEnum = pgEnum("oauth_provider", ["google", "github"]);
 
+export type Country = (typeof countryEnum.enumValues)[number];

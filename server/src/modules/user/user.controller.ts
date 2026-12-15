@@ -2,6 +2,8 @@ import {AuthorizedRequest} from "../../middleware/auth.middleware";
 import {NextFunction, Response} from "express";
 import {userServiceExample} from "./user.service";
 import {HttpError} from "../../middleware/error.middleware";
+import {User} from "./user.type";
+import {s3Service} from "../../shared/s3/s3.service";
 
 class UserController{
     async getMe(req: AuthorizedRequest, res: Response, next: NextFunction){
@@ -39,6 +41,60 @@ class UserController{
                 success: true,
                 data: {
                     stats
+                }
+            })
+        } catch (e){
+            next(e)
+        }
+    }
+
+    async updateMyAvatar(req: AuthorizedRequest, res: Response, next: NextFunction) {
+        try {
+            const id = req.user!.id;
+
+            if (!req.file) {
+                throw new HttpError(400, "Avatar file is required");
+            }
+
+            const currentUser = await userServiceExample.getUserById(id);
+            if (!currentUser) {
+                throw new HttpError(401, "User not found");
+            }
+
+            const newLogoUrl = await s3Service.uploadFile(req.file, `avatars/${id}`);
+            const user = await userServiceExample.changeAvatar(id, newLogoUrl);
+
+            if (currentUser.logoUrl) {
+                await s3Service.deleteByUrl(currentUser.logoUrl).catch((err) => {
+                    console.error("[S3] Failed to delete old avatar:", err);
+                });
+            }
+
+            res.status(200).json({
+                success: true,
+                data: {
+                    user,
+                },
+            });
+        } catch (e) {
+            next(e);
+        }
+    }
+
+    async changeMe(req: AuthorizedRequest<{}, {}, {userData: Partial<User>}>, res: Response, next: NextFunction){
+        try{
+            const id = req.user!.id
+
+            if (!id) {
+                throw new HttpError(401, "User not found");
+            }
+
+            const user = await userServiceExample.changeUser(id, req.body.userData)
+
+            res.status(200).json({
+                success: true,
+                data: {
+                    user
                 }
             })
         } catch (e){
