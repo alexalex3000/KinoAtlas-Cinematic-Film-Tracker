@@ -7,3 +7,7 @@ export const userRoute = Router()
 userRoute
     .route("/me")
     .get(authMiddleware, userControllerExample.getMe)
+
+userRoute
+    .route("/me/stats")
+    .get(authMiddleware, userControllerExample.getMeStats)

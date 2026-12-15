@@ -1,17 +1,23 @@
 "use client"
 
-import {AuthUser} from "@/entities/user/model/types";
+import {AuthUser, UserStats} from "@/entities/user/model/types";
 import {useUserStore} from "@/entities/user/model/user-store";
+import {useEffect} from "react";
 
 interface Props{
     user: AuthUser | null,
+    userStats: UserStats | null,
     children: React.ReactNode
 }
 
-export function UserProvider({user, children}: Props){
+export function UserProvider({user, userStats, children}: Props){
     const setUser = useUserStore(state => state.setUser)
+    const setUserStats = useUserStore(state => state.setUserStats)
 
-    setUser(user)
+    useEffect(() => {
+        setUser(user)
+        setUserStats(userStats)
+    }, [setUser, user]);
 
     return (
         <>

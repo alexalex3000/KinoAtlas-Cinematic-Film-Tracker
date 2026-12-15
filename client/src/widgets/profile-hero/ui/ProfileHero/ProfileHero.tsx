@@ -3,6 +3,8 @@
 import {Camera, Globe, LogOut} from "lucide-react";
 import styles from "./ProfileHero.module.scss";
 import {useUserStore} from "@/entities/user/model/user-store";
+import {useEffect} from "react";
+import {clientFetch} from "@/shared/api/client-fetch";
 
 const MOCK_USER = {
     name: "Jean-Luc",
@@ -17,13 +19,18 @@ const MOCK_USER = {
 const MOCK_STATS = {
     watched: 142,
     favorites: 38,
-    watchlist: 24,
+    wanted: 24,
     collections: 6,
 };
 
 export function ProfileHero() {
-    const user = MOCK_USER;
-    const stats = MOCK_STATS;
+    const user = useUserStore(state => state.user);
+    const stats = useUserStore(state => state.userStats);
+
+    if(!user || !stats){
+        return null
+    }
+
 
     const fullName = [user.name, user.surname].filter(Boolean).join(" ");
     const initials =
@@ -32,8 +39,8 @@ export function ProfileHero() {
 
     const statItems = [
         {label: "Watched", value: stats.watched},
-        {label: "Favorites", value: stats.favorites},
-        {label: "Watchlist", value: stats.watchlist},
+        {label: "Favorites", value: stats.favorite},
+        {label: "Watchlist", value: stats.wanted},
         {label: "Collections", value: stats.collections},
     ];
 
@@ -43,10 +50,6 @@ export function ProfileHero() {
     const handleEditAvatar = () => {
         document.getElementById("profile")?.scrollIntoView({behavior: "smooth"});
     };
-
-    const userdemo = useUserStore(state => state.user)
-
-    console.log(userdemo)
 
     return (
         <section className={styles.hero}>

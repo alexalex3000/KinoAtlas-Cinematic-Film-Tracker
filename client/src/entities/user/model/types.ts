@@ -24,3 +24,10 @@ export interface AuthUser {
     country: Country | null;
     role: "user" | "admin";
 }
+
+export interface UserStats {
+    watched: number,
+    favorite: number,
+    wanted: number,
+    collections: number,
+}

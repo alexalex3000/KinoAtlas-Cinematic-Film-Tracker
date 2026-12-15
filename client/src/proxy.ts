@@ -17,6 +17,15 @@ export async function proxy(request: NextRequest) {
             return NextResponse.redirect(new URL('/films/catalog', request.url));
         }
 
+        if(request.nextUrl.searchParams.get("logout") === "1"){
+            const res = NextResponse.next()
+
+            res.cookies.delete("refreshToken");
+            res.cookies.delete("accessToken");
+
+            return res
+        }
+
         if (refreshToken && refreshAlive) {
             try {
                 const refreshRes = await fetch(`${BACKEND_URL}/auth/refresh`, {
