@@ -81,6 +81,35 @@ class UserController{
         }
     }
 
+    async deleteMyAvatar(req: AuthorizedRequest, res: Response, next: NextFunction) {
+        try {
+            const id = req.user!.id;
+
+            const currentUser = await userServiceExample.getUserById(id);
+
+            if (!currentUser) {
+                throw new HttpError(401, "User not found");
+            }
+
+            const user = await userServiceExample.changeAvatar(id, null);
+
+            if (currentUser.logoUrl) {
+                await s3Service.deleteByUrl(currentUser.logoUrl).catch((err) => {
+                    console.log(`S3 error: ${err}`)
+                });
+            }
+
+            res.status(200).json({
+                success: true,
+                data: {
+                    user,
+                },
+            });
+        } catch (e) {
+            next(e);
+        }
+    }
+
     async changeMe(req: AuthorizedRequest<{}, {}, {userData: Partial<User>}>, res: Response, next: NextFunction){
         try{
             const id = req.user!.id

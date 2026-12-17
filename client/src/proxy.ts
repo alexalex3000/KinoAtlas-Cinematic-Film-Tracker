@@ -13,17 +13,17 @@ export async function proxy(request: NextRequest) {
     const refreshAlive = isTokenAlive(refreshToken)
 
     if (isAuthPage) {
-        if (accessAlive) {
-            return NextResponse.redirect(new URL('/films/catalog', request.url));
-        }
-
-        if(request.nextUrl.searchParams.get("logout") === "1"){
-            const res = NextResponse.next()
+        if (request.nextUrl.searchParams.get("logout") === "1") {
+            const res = NextResponse.next();
 
             res.cookies.delete("refreshToken");
             res.cookies.delete("accessToken");
 
-            return res
+            return res;
+        }
+
+        if (accessAlive) {
+            return NextResponse.redirect(new URL('/films/catalog', request.url));
         }
 
         if (refreshToken && refreshAlive) {
@@ -35,8 +35,6 @@ export async function proxy(request: NextRequest) {
                     },
                     cache: 'no-store',
                 });
-
-                console.log(request.headers.get('cookie') || `refreshToken=${refreshToken}`)
 
                 if (refreshRes.ok) {
                     const setCookies = refreshRes.headers.getSetCookie();
@@ -82,7 +80,7 @@ export async function proxy(request: NextRequest) {
         return redirectToLogin();
     }
 
-    if (!accessToken && refreshToken) {
+    if (!accessAlive && refreshAlive) {
         try {
             const refreshRes = await fetch(`${BACKEND_URL}/auth/refresh`, {
                 method: 'POST',

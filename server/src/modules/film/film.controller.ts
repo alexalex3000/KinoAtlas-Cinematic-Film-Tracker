@@ -9,10 +9,17 @@ class FilmController{
                 page_number
             } = req.query
 
-            const formatedLimit = Number(limit) ?? 30
-            const formatedPage = Number(page_number) ?? 0
+            const parsedLimit = limit ? Number(limit) : 30
+            const parsedPage = page_number ? Number(page_number) : 0
 
-            const result = await filmServiceExample.getFilms(formatedLimit, formatedPage)
+            const formattedLimit = Number.isInteger(parsedLimit) && parsedLimit > 0
+                ? Math.min(parsedLimit, 100)
+                : 30
+            const formattedPage = Number.isInteger(parsedPage) && parsedPage >= 0
+                ? parsedPage
+                : 0
+
+            const result = await filmServiceExample.getFilms(formattedLimit, formattedPage)
 
             return res.status(200).json({
                 success: true,

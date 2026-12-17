@@ -54,6 +54,7 @@
   }
 }
 
+.content,
 .form {
   display: flex;
   flex-direction: column;
@@ -61,133 +62,6 @@
 
   @media (min-width: 640px) {
     gap: 20px;
-  }
-}
-
-.avatarRow {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 12px;
-  border-radius: 10px;
-  background-color: var(--color-surface-container);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-
-  @media (min-width: 640px) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 0 22px;
-    border-radius: 0;
-    background-color: transparent;
-    border: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-}
-
-.avatarInfo {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.avatarPreview {
-  position: relative;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  overflow: hidden;
-  border: 1px solid rgba(245, 166, 35, 0.45);
-  background-color: var(--color-surface-container-lowest);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  @media (min-width: 640px) {
-    width: 56px;
-    height: 56px;
-  }
-}
-
-.avatarImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.avatarFallback {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--color-primary);
-}
-
-.avatarTitle {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--color-on-surface);
-  margin-bottom: 2px;
-}
-
-.avatarHint {
-  font-size: 12px;
-  color: var(--color-outline);
-}
-
-.avatarActions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.hiddenFileInput {
-  display: none;
-}
-
-.changeAvatarBtn {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background-color: var(--color-surface-container-high);
-  color: var(--color-on-surface);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-
-  &:hover {
-    background-color: var(--color-surface-container-highest);
-    border-color: rgba(255, 255, 255, 0.16);
-  }
-
-  @media (min-width: 640px) {
-    background-color: var(--color-surface-container);
-  }
-}
-
-.removeAvatarBtn {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: transparent;
-  color: var(--color-outline);
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-  &:hover:not(:disabled) {
-    background-color: rgba(255, 107, 107, 0.1);
-    border-color: rgba(255, 107, 107, 0.35);
-    color: var(--color-error);
-  }
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
   }
 }
 

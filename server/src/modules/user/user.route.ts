@@ -10,15 +10,13 @@ export const userRoute = Router()
 userRoute
     .route("/me")
     .get(authMiddleware, userControllerExample.getMe)
+    .patch(authMiddleware, validateMiddleware({body: userValidate}), userControllerExample.changeMe)
 
 userRoute
     .route("/me/stats")
     .get(authMiddleware, userControllerExample.getMeStats)
 
 userRoute
-    .route("/me")
-    .patch(authMiddleware, validateMiddleware({body: userValidate}), userControllerExample.changeMe)
-
-userRoute
     .route("/me/avatar")
     .patch(authMiddleware, uploadAvatarMiddleware, validateMiddleware({ file: avatarFileValidate }), userControllerExample.updateMyAvatar)
+    .delete(authMiddleware, userControllerExample.deleteMyAvatar)

@@ -1,4 +1,7 @@
-const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_ENDPOINT || 'http://localhost:4200/api/v1';
+import { ApiResponse } from '@/shared/model/types';
+import { makeErrorResponse, parseApiResponse } from './api-response';
+
+const BACKEND_URL = process.env.NEXT_PUBLIC_SERVER_ENDPOINT || 'http://localhost:4000/api/v1';
 
 const NO_REFRESH_PATHS = ['/auth/refresh', '/auth/login', '/auth/register', '/auth/logout'];
 
@@ -24,7 +27,7 @@ async function refreshTokens(): Promise<boolean> {
 export async function clientFetch<T>(
     endpoint: string,
     options: RequestInit = {}
-): Promise<T> {
+): Promise<ApiResponse<T>> {
     const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
     const url = `${BACKEND_URL}${cleanEndpoint}`;
 
@@ -33,7 +36,7 @@ export async function clientFetch<T>(
         headers.set('Content-Type', 'application/json');
     }
 
-    const doFetch = async () => {
+    const doFetch = async (): Promise<Response | null> => {
         try {
             return await fetch(url, {
                 ...options,
@@ -42,34 +45,28 @@ export async function clientFetch<T>(
             });
         } catch (error) {
             console.error(`[clientFetch] Network error on ${url}:`, error);
-            throw new Error('Server is not available');
+            return null;
         }
     };
 
     let response = await doFetch();
+    if (!response) {
+        return makeErrorResponse<T>('Server is not available');
+    }
 
     const pathOnly = cleanEndpoint.split('?')[0];
     if (response.status === 401 && !NO_REFRESH_PATHS.includes(pathOnly)) {
         const refreshed = await refreshTokens();
         if (refreshed) {
-            response = await doFetch();
+            const retryResponse = await doFetch();
+            if (!retryResponse) {
+                return makeErrorResponse<T>('Server is not available');
+            }
+            response = retryResponse;
         }
     }
 
-    const text = await response.text();
-    let result: any = null;
-
-    if (text) {
-        try {
-            result = JSON.parse(text);
-        } catch {
-            result = { message: text };
-        }
-    }
-
-    if (!response.ok) {
-        throw new Error(result?.message || `Request failed with status ${response.status}`);
-    }
-
-    return result as T;
+    return parseApiResponse<T>(response);
 }
+
+//TODO пофиксить баги после QA

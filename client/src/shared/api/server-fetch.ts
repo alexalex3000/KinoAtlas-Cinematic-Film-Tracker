@@ -1,12 +1,14 @@
 import 'server-only';
 import { cookies } from 'next/headers';
+import { ApiResponse } from '@/shared/model/types';
+import { makeErrorResponse, parseApiResponse } from './api-response';
 
-const BACKEND_URL = process.env.SERVER_ENDPOINT || 'http://localhost:4200/api/v1';
+const BACKEND_URL = process.env.SERVER_ENDPOINT || 'http://localhost:4000/api/v1';
 
 export async function serverFetch<T>(
     endpoint: string,
     options: RequestInit = {}
-): Promise<T> {
+): Promise<ApiResponse<T>> {
     const cookieStore = await cookies();
     const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
     const url = `${BACKEND_URL}${cleanEndpoint}`;
@@ -36,7 +38,7 @@ export async function serverFetch<T>(
         });
     } catch (error) {
         console.error(`[serverFetch] Network error on ${url}:`, error);
-        throw new Error('Server is not available');
+        return makeErrorResponse<T>('Server is not available');
     }
 
     const setCookieHeaders = response.headers.getSetCookie?.() ?? [];
@@ -92,26 +94,5 @@ export async function serverFetch<T>(
         } catch {}
     }
 
-    const text = await response.text();
-    let result: any = null;
-
-    if (text) {
-        try {
-            result = JSON.parse(text);
-        } catch {
-            result = { message: text };
-        }
-    }
-
-    if (!response.ok) {
-        throw new Error(
-            result?.message ||
-                result?.error?.message ||
-                (response.status === 401
-                    ? 'Unauthorized'
-                    : `Request failed with status ${response.status}`)
-        );
-    }
-
-    return result as T;
+    return parseApiResponse<T>(response);
 }

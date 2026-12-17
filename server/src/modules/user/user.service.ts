@@ -4,22 +4,24 @@ import {eq} from "drizzle-orm";
 import {collectionSchema} from "../collection/collection.schema";
 import {User} from "./user.type";
 
+const SAFE_USER_COLUMNS = {
+    id: userSchema.id,
+    name: userSchema.name,
+    surname: userSchema.surname,
+    email: userSchema.email,
+    logoUrl: userSchema.logoUrl,
+    country: userSchema.country,
+    role: userSchema.role,
+};
+
 class UserService{
     async getUserById(id: string){
         const [result] = await db
-            .select({
-                id: userSchema.id,
-                name: userSchema.name,
-                surname: userSchema.surname,
-                email: userSchema.email,
-                logoUrl: userSchema.logoUrl,
-                country: userSchema.country,
-                role: userSchema.role
-            })
+            .select(SAFE_USER_COLUMNS)
             .from(userSchema)
             .where(eq(userSchema.id, id))
 
-        return result || null
+        return result ?? null
     }
 
     async getUserStats(id: string){
@@ -61,21 +63,21 @@ class UserService{
                 ...userData
             })
             .where(eq(userSchema.id, id))
-            .returning()
+            .returning(SAFE_USER_COLUMNS)
 
-        return updatedUser || null
+        return updatedUser ?? null
     }
 
-    async changeAvatar(id: string, logoUrl: string){
+    async changeAvatar(id: string, logoUrl: string | null) {
         const [updatedUser] = await db
             .update(userSchema)
             .set({
                 logoUrl
             })
             .where(eq(userSchema.id, id))
-            .returning()
+            .returning(SAFE_USER_COLUMNS)
 
-        return updatedUser || null
+        return updatedUser ?? null
     }
 }
 

@@ -3,8 +3,6 @@
 import {Camera, Globe, LogOut} from "lucide-react";
 import styles from "./ProfileHero.module.scss";
 import {useUserStore} from "@/entities/user/model/user-store";
-import {useEffect} from "react";
-import {clientFetch} from "@/shared/api/client-fetch";
 
 const MOCK_USER = {
     name: "Jean-Luc",

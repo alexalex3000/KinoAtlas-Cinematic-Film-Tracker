@@ -18,7 +18,7 @@ const ACCESS_COOKIE_OPTIONS = {
     httpOnly: true,
     secure: IS_PROD,
     sameSite: "lax" as const,
-    maxAge: 15 * 60 * 1000,
+    maxAge: 30 * 60 * 1000,
     path: "/",
 };
 
