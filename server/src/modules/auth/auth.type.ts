@@ -47,3 +47,6 @@ export interface TokenPayload{
     id: string
 }
 
+export const codeValidate = z.object({
+    code: z.string().length(6)
+})

@@ -204,9 +204,36 @@ class AuthController {
         }
     };
 
-    async verifyEmail(req: AuthorizedRequest, res: Response, next: NextFunction) {
+    async sendEmailCode(req: AuthorizedRequest, res: Response, next: NextFunction) {
         try {
+            const userId = req.user!.id;
 
+            await authServiceExample.verifyAccount(userId);
+
+            return res.status(200).json({
+                success: true,
+                data: {
+                    message: "Verification code sent",
+                },
+            });
+        } catch (e) {
+            next(e);
+        }
+    }
+
+    async checkEmailCode(req: AuthorizedRequest<{}, {}, {code: string}>, res: Response, next: NextFunction) {
+        try {
+            const userId = req.user!.id;
+            const { code } = req.body;
+
+            const user = await authServiceExample.checkCode(userId, code);
+
+            return res.status(200).json({
+                success: true,
+                data: {
+                    user,
+                },
+            });
         } catch (e) {
             next(e);
         }

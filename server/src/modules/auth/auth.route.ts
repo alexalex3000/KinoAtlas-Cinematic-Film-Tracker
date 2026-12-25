@@ -1,6 +1,6 @@
 import {Router} from "express";
 import {validateMiddleware} from "../../middleware/validate.middleware";
-import {loginValidate, registerValidate} from "./auth.type";
+import {codeValidate, loginValidate, registerValidate} from "./auth.type";
 import {authControllerExample} from "./auth.controller";
 import {authMiddleware} from "../../middleware/auth.middleware";
 
@@ -41,10 +41,20 @@ authRoute
     );
 
 authRoute
-    .route("/email/verify")
+    .route("/email/get-code")
     .post(
-        authMiddleware
+        authMiddleware,
+        authControllerExample.sendEmailCode
     )
+
+authRoute
+    .route("/email/check")
+    .post(
+        authMiddleware,
+        validateMiddleware({body: codeValidate }),
+        authControllerExample.checkEmailCode
+    )
+
 
 authRoute.get("/google", authControllerExample.googleAuth);
 authRoute.get("/google/callback", authControllerExample.googleCallback);
