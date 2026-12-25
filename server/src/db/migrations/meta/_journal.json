@@ -15,6 +15,20 @@
       "when": 1798217151686,
       "tag": "0001_friendly_hardball",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798222703625,
+      "tag": "0002_flashy_ultron",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798222872815,
+      "tag": "0003_classy_ser_duncan",
+      "breakpoints": true
     }
   ]
 }

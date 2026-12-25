@@ -4,7 +4,7 @@ import {eq} from "drizzle-orm";
 import {collectionSchema} from "../collection/collection.schema";
 import {User} from "./user.type";
 
-const SAFE_USER_COLUMNS = {
+export const SAFE_USER_COLUMNS = {
     id: userSchema.id,
     name: userSchema.name,
     surname: userSchema.surname,
@@ -12,6 +12,7 @@ const SAFE_USER_COLUMNS = {
     logoUrl: userSchema.logoUrl,
     country: userSchema.country,
     role: userSchema.role,
+    emailVerifiedAt: userSchema.emailVerifiedAt,
 };
 
 class UserService{

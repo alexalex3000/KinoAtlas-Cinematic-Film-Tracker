@@ -12,7 +12,8 @@ export const userSchema = pgTable("user", {
     passwordHash: text("password_hash"),
     logoUrl: text("logo_url"),
     country: countryEnum("country"),
-    role: userRoleEnum("role").default("user").notNull()
+    role: userRoleEnum("role").default("user").notNull(),
+    emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
     },
     (table) => ([
         check("user_name_min_length", sql`char_length(${table.name}) >= 3`),
@@ -56,9 +57,9 @@ export const userFavoritePersonSchema = pgTable("user_person", {
 
 export const userVerificationCodeSchema = pgTable("user_code", {
     id: uuid("id").defaultRandom().primaryKey(),
-    userId: uuid("user_id").notNull().references(() => userSchema.id),
+    userId: uuid("user_id").notNull().references(() => userSchema.id, { onDelete: "cascade", onUpdate: "cascade" }),
     codeHash: text("code_hash").notNull(),
-    attempts: integer("attempts").default(0),
+    attempts: integer("attempts").default(0).notNull(),
     expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 })

@@ -1,14 +1,38 @@
 import {LoginType, RegisterType, TokenPayload} from "./auth.type";
 import {db} from "../../db";
-import {oauthAccountSchema, userSchema} from "../user/user.schema";
+import {oauthAccountSchema, userSchema, userVerificationCodeSchema} from "../user/user.schema";
 import {and, eq} from "drizzle-orm";
 import argon2 from "argon2";
 import {tokenServiceExample} from "./token.service";
 import {OAuthProfile} from "./oauth.provider";
 import {HttpError} from "../../middleware/error.middleware";
+import crypto from "node:crypto";
+import {mailService} from "../../shared/mail/mail.service";
+import {SAFE_USER_COLUMNS} from "../user/user.service";
 
 class AuthService {
     private readonly pepper = Buffer.from(process.env.PASSWORD_PEPPER || "", "utf-8");
+
+    private hashCode(code: string): string {
+        const secret = process.env.OTP_SECRET;
+        if (!secret) {
+            throw new Error("Missing OTP_SECRET in environment");
+        }
+
+        return crypto
+            .createHmac("sha256", secret)
+            .update(code)
+            .digest("hex");
+    };
+
+    private isCodeValid (inputCode: string, savedHash: string): boolean {
+        const inputBuf = Buffer.from(this.hashCode(inputCode), "hex");
+        const savedBuf = Buffer.from(savedHash, "hex");
+
+        if (inputBuf.length !== savedBuf.length) return false;
+
+        return crypto.timingSafeEqual(inputBuf, savedBuf);
+    };
 
     async register(data: RegisterType) {
         const [existsUser] = await db
@@ -142,6 +166,7 @@ class AuthService {
                     passwordHash: null,
                     logoUrl: profile.logoUrl,
                     country: null,
+                    emailVerifiedAt: new Date(),
                 })
                 .returning();
 
@@ -219,6 +244,108 @@ class AuthService {
         await db
             .delete(userSchema)
             .where(eq(userSchema.id, userId));
+    }
+
+    async verifyAccount(id: string) {
+        const [user] = await db
+            .select()
+            .from(userSchema)
+            .where(eq(userSchema.id, id));
+
+        if (!user) {
+            throw new HttpError(401, "User not found");
+        }
+
+        if (user.emailVerifiedAt) {
+            throw new HttpError(400, "Email is already verified");
+        }
+
+        const [currentCode] = await db
+            .select()
+            .from(userVerificationCodeSchema)
+            .where(eq(userVerificationCodeSchema.userId, id));
+
+        if (currentCode && Date.now() - currentCode.createdAt.getTime() < 60 * 1000) {
+            throw new HttpError(429, "Please wait a minute before requesting a new code");
+        }
+
+        const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, "0");
+        const codeHash = this.hashCode(code);
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+
+        if (!currentCode) {
+            await db.insert(userVerificationCodeSchema).values({
+                userId: id,
+                codeHash,
+                expiresAt,
+            });
+        } else {
+            await db
+                .update(userVerificationCodeSchema)
+                .set({
+                    codeHash,
+                    expiresAt,
+                    attempts: 0,
+                    createdAt: new Date(),
+                })
+                .where(eq(userVerificationCodeSchema.id, currentCode.id));
+        }
+
+        await mailService.sendVerificationCode(user.email, code);
+
+        return { success: true };
+    }
+
+    async checkCode(id: string, code: string) {
+        const [currentCode] = await db
+            .select()
+            .from(userVerificationCodeSchema)
+            .where(eq(userVerificationCodeSchema.userId, id));
+
+        if (!currentCode) {
+            throw new HttpError(400, "Verification code not found");
+        }
+
+        if (currentCode.expiresAt.getTime() < Date.now()) {
+            await db
+                .delete(userVerificationCodeSchema)
+                .where(eq(userVerificationCodeSchema.id, currentCode.id));
+            throw new HttpError(400, "Verification code has expired");
+        }
+
+        if (currentCode.attempts >= 5) {
+            await db
+                .delete(userVerificationCodeSchema)
+                .where(eq(userVerificationCodeSchema.id, currentCode.id));
+            throw new HttpError(429, "Too many failed attempts. Please request a new code");
+        }
+
+        const isValid = this.isCodeValid(code, currentCode.codeHash);
+
+        if (!isValid) {
+            await db
+                .update(userVerificationCodeSchema)
+                .set({ attempts: currentCode.attempts + 1 })
+                .where(eq(userVerificationCodeSchema.id, currentCode.id));
+
+            throw new HttpError(400, "Invalid verification code");
+        }
+
+        const updatedUser = await db.transaction(async (tx) => {
+            const [user] = await tx
+                .update(userSchema)
+                .set({ emailVerifiedAt: new Date() })
+                .where(eq(userSchema.id, id))
+                .returning(SAFE_USER_COLUMNS);
+
+            await tx
+                .delete(userVerificationCodeSchema)
+                .where(eq(userVerificationCodeSchema.id, currentCode.id));
+
+            return user;
+        });
+
+        return updatedUser;
     }
 }
 
