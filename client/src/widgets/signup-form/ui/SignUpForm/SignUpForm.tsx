@@ -1,15 +1,18 @@
 "use client";
 
-import { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, useActionState, useEffect, useMemo, useRef, useState } from "react";
+import {startTransition, useActionState, useEffect, useState} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Globe, Search, X } from "lucide-react";
 import styles from "./SignUpForm.module.scss";
 import Input from "@/shared/ui/input/Input";
 import OAuthActions from "@/features/auth-oauth/ui/OAuthActions/OAuthActions";
-import { countries, Country } from "@/entities/film/model/types";
+import {Country } from "@/entities/film/model/types";
 import { signupDrop } from "@/widgets/signup-form/api/signup";
-import { registerValidate } from "@/widgets/signup-form/model/types";
+import {RegisterType, registerValidate} from "@/widgets/signup-form/model/types";
+import {StateType,} from "@/widgets/signup-form/model/types";
+import {useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
+import SelectCountry from "@/widgets/signup-form/ui/SelectCountry/SelectCountry";
 
 const PASSWORD_STRENGTH_LEVELS = [
     { label: "None", hint: "(enter a password)", modifier: "strengthNone" },
@@ -18,33 +21,6 @@ const PASSWORD_STRENGTH_LEVELS = [
     { label: "Strong", hint: "(8+ chars, mixed)", modifier: "strengthStrong" },
     { label: "Very Strong", hint: "(excellent security)", modifier: "strengthVeryStrong" },
 ] as const;
-
-interface FormErrors {
-    server?: string;
-    name?: string;
-    surname?: string;
-    email?: string;
-    password?: string;
-    confirmPassword?: string;
-    country?: string;
-    terms?: string;
-}
-
-interface FormFields {
-    name?: string;
-    surname?: string;
-    email?: string;
-    password?: string;
-    confirmPassword?: string;
-    country?: Country | "";
-    terms?: boolean;
-}
-
-interface StateType {
-    success: boolean;
-    error?: FormErrors;
-    fields?: FormFields;
-}
 
 function evaluatePasswordStrength(password: string): number {
     if (!password) return 0;
@@ -69,148 +45,65 @@ function evaluatePasswordStrength(password: string): number {
 
 export function SignUpForm() {
     const router = useRouter();
-    const [selectedCountry, setSelectedCountry] = useState<Country | "">("");
-    const [isCountryOpen, setIsCountryOpen] = useState(false);
-    const [countryQuery, setCountryQuery] = useState("");
-    const [activeCountryIndex, setActiveCountryIndex] = useState(0);
-    const [termsAccepted, setTermsAccepted] = useState(false);
     const [passwordStrong, setPasswordStrong] = useState<number>(0);
 
-    const countryRef = useRef<HTMLDivElement>(null);
-    const searchInputRef = useRef<HTMLInputElement>(null);
+    const {control, setError, register, formState: {errors}, handleSubmit, watch} = useForm<RegisterType>({
+        defaultValues: {
+            name: "",
+            surname: "",
+            email: "",
+            password: "",
+            confirmPassword: "",
+            country: "",
+        },
+        mode: "onSubmit",
+        reValidateMode: "onChange",
+        shouldFocusError: true,
+        resolver: zodResolver(registerValidate)
+    })
 
-    const filteredCountries = useMemo(() => {
-        const q = countryQuery.trim().toLowerCase();
-        if (!q) return countries;
-        return countries.filter((country) => country.toLowerCase().includes(q));
-    }, [countryQuery]);
-
-    useEffect(() => {
-        setActiveCountryIndex(0);
-    }, [countryQuery, isCountryOpen]);
-
-    useEffect(() => {
-        if (!isCountryOpen) return;
-
-        searchInputRef.current?.focus();
-
-        const handleClickOutside = (event: MouseEvent) => {
-            if (countryRef.current && !countryRef.current.contains(event.target as Node)) {
-                setIsCountryOpen(false);
-            }
-        };
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                setIsCountryOpen(false);
-            }
-        };
-
-        document.addEventListener("mousedown", handleClickOutside);
-        document.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            document.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [isCountryOpen]);
-
-    const handleSelectCountry = (country: Country) => {
-        setSelectedCountry(country);
-        setIsCountryOpen(false);
-        setCountryQuery("");
-    };
-
-    const handleCountrySearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-        if (filteredCountries.length === 0) return;
-
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            setActiveCountryIndex((prev) => (prev + 1) % filteredCountries.length);
-        } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            setActiveCountryIndex((prev) => (prev - 1 + filteredCountries.length) % filteredCountries.length);
-        } else if (event.key === "Enter") {
-            event.preventDefault();
-            const picked = filteredCountries[activeCountryIndex] ?? filteredCountries[0];
-            if (picked) {
-                handleSelectCountry(picked);
-            }
-        }
-    };
-
-    const changePassword = (event: ChangeEvent<HTMLInputElement>) => {
-        setPasswordStrong(evaluatePasswordStrength(event.target.value));
+    const changePassword = (value: string) => {
+        setPasswordStrong(evaluatePasswordStrength(value));
     };
 
     const strengthLevel = PASSWORD_STRENGTH_LEVELS[Math.min(4, Math.max(0, passwordStrong))];
 
     const [state, formAction, isPending] = useActionState<StateType, FormData>(
         async (_previousState, formData) => {
-            const name = ((formData.get("displayName") as string) || "").trim();
-            const surname = ((formData.get("displaySurname") as string) || "").trim();
+            const name = ((formData.get("name") as string) || "").trim();
+            const surname = ((formData.get("surname") as string) || "").trim();
             const email = ((formData.get("email") as string) || "").trim();
             const password = (formData.get("password") as string) || "";
             const confirmPassword = (formData.get("confirmPassword") as string) || "";
-            const country = ((formData.get("country") as string) || selectedCountry) as Country | "";
-            const terms = formData.get("terms") === "on" || termsAccepted;
-
-            const fields: FormFields = {
-                name,
-                surname,
-                email,
-                country,
-                password,
-                confirmPassword,
-                terms,
-            };
-
-            const errors: FormErrors = {};
-
-            const parsed = registerValidate.safeParse({
-                name,
-                surname,
-                email,
-                password,
-                country,
-            });
-
-            if (!parsed.success) {
-                for (const issue of parsed.error.issues) {
-                    const key = issue.path[0] as keyof FormErrors | undefined;
-                    if (key && !errors[key]) {
-                        errors[key] = issue.message;
-                    }
-                }
-            }
+            const country = ((formData.get("country") as string)) as Country | "";
+            const terms = Boolean(formData.get("terms")) || false;
 
             if (!country) {
-                errors.country = "Please select your country";
-            }
-
-            if (!confirmPassword) {
-                errors.confirmPassword = "Please confirm your password";
-            } else if (password !== confirmPassword) {
-                errors.confirmPassword = "Passwords do not match";
+                return {
+                    success: false,
+                    error: {
+                        country: "Please select your country",
+                    },
+                };
             }
 
             if (!terms) {
-                errors.terms = "You must accept the Curatorial Terms and Privacy Protocol";
-            }
-
-            if (Object.keys(errors).length > 0) {
                 return {
                     success: false,
-                    error: errors,
-                    fields,
+                    error: {
+                        terms: "You must accept the terms and conditions to continue",
+                    },
                 };
             }
 
             const result = await signupDrop({
-                name: parsed.data!.name,
-                surname: parsed.data!.surname,
-                email: parsed.data!.email,
-                password: parsed.data!.password,
-                country: parsed.data!.country,
+                name,
+                surname,
+                email,
+                password,
+                country,
+                confirmPassword,
+                terms
             });
 
             if (result?.serverError) {
@@ -222,7 +115,6 @@ export function SignUpForm() {
                                 ? result.serverError
                                 : "Registration failed. Please try again.",
                     },
-                    fields,
                 };
             }
 
@@ -236,7 +128,6 @@ export function SignUpForm() {
                         password: result.validationErrors.password?._errors?.[0],
                         country: result.validationErrors.country?._errors?.[0],
                     },
-                    fields,
                 };
             }
 
@@ -249,23 +140,59 @@ export function SignUpForm() {
         }
     );
 
+    const handleRegister = (data: RegisterType) => {
+        const formData = new FormData()
+
+        Object.entries(data).forEach(([key, value]) => {
+            if (value === undefined || value === null) return;
+            formData.append(key, String(value));
+        });
+
+        startTransition(() => {
+            formAction(formData)
+        })
+    }
+
     useEffect(() => {
         if (state.success) {
             router.replace("/films/catalog");
             router.refresh();
+            return
         }
-    }, [state.success, router]);
 
-    const countryError = !selectedCountry ? state.error?.country : undefined;
-    const termsError = !termsAccepted ? state.error?.terms : undefined;
+        if (state.error?.name) {
+            setError("name", { type: "server", message: state.error.name });
+        }
+        if (state.error?.surname) {
+            setError("surname", { type: "server", message: state.error.surname });
+        }
+        if (state.error?.email) {
+            setError("email", { type: "server", message: state.error.email });
+        }
+        if (state.error?.password) {
+            setError("password", { type: "server", message: state.error.password });
+        }
+        if (state.error?.confirmPassword) {
+            setError("confirmPassword", { type: "server", message: state.error.confirmPassword });
+        }
+        if (state.error?.country) {
+            setError("country", { type: "server", message: state.error.country });
+        }
+        if (state.error?.terms) {
+            setError("terms", { type: "manual", message: state.error.terms });
+        }
+        if (state.error?.server) {
+            setError("root.server", { type: "server", message: state.error.server });
+        }
+
+        if (state.error?.server) {
+            setError("root.server", { type: "server", message: state.error.server });
+        }
+    }, [state, router, setError]);
 
     return (
         <div className={styles.wrapper}>
             <div className={styles.header}>
-                <div className={styles.kicker}>
-                    <span className={styles.kickerDot} />
-                    <span>SIGN UP PROTOCOL</span>
-                </div>
                 <h1 className={styles.title}>Create your KinoAtlas</h1>
                 <p className={styles.subtitle}>
                     Start logging films and unlock your visual taste dashboard.
@@ -278,10 +205,10 @@ export function SignUpForm() {
                 <span>OR CONTINUE WITH EMAIL</span>
             </div>
 
-            <form action={formAction} noValidate className={styles.form}>
-                {state.error?.server && (
+            <form onSubmit={handleSubmit(handleRegister)} noValidate className={styles.form}>
+                {errors.root?.server && (
                     <div role="alert" className={styles.serverError}>
-                        {state.error.server}
+                        {errors.root.server.message}
                     </div>
                 )}
 
@@ -294,13 +221,10 @@ export function SignUpForm() {
                         </div>
                         <Input
                             id="signup-name"
-                            name="displayName"
                             type="text"
-                            required
                             autoComplete="given-name"
                             placeholder="Jean"
-                            defaultValue={state.fields?.name}
-                            error={state.error?.name}
+                            error={errors.name?.message}
                             before={
                                 <span className={styles.inputIcon} aria-hidden="true">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -309,6 +233,7 @@ export function SignUpForm() {
                                     </svg>
                                 </span>
                             }
+                            {...register("name")}
                         />
                     </div>
 
@@ -320,13 +245,10 @@ export function SignUpForm() {
                         </div>
                         <Input
                             id="signup-surname"
-                            name="displaySurname"
                             type="text"
-                            required
                             autoComplete="family-name"
                             placeholder="Luc"
-                            defaultValue={state.fields?.surname}
-                            error={state.error?.surname}
+                            error={errors.surname?.message}
                             before={
                                 <span className={styles.inputIcon} aria-hidden="true">
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -335,6 +257,7 @@ export function SignUpForm() {
                                     </svg>
                                 </span>
                             }
+                            {...register("surname")}
                         />
                     </div>
                 </div>
@@ -347,13 +270,10 @@ export function SignUpForm() {
                     </div>
                     <Input
                         id="signup-email"
-                        name="email"
                         type="email"
-                        required
                         autoComplete="email"
                         placeholder="curator@domain.com"
-                        defaultValue={state.fields?.email}
-                        error={state.error?.email}
+                        error={errors.email?.message}
                         before={
                             <span className={styles.inputIcon} aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -362,112 +282,11 @@ export function SignUpForm() {
                                 </svg>
                             </span>
                         }
+                        {...register("email")}
                     />
                 </div>
 
-                <div className={styles.field} ref={countryRef}>
-                    <div className={styles.labelRow}>
-                        <label htmlFor="signup-country" className={styles.label}>
-                            Country
-                        </label>
-                    </div>
-
-                    <div className={styles.countrySelect}>
-                        <input type="hidden" name="country" value={selectedCountry} />
-
-                        <button
-                            id="signup-country"
-                            type="button"
-                            aria-haspopup="listbox"
-                            aria-expanded={isCountryOpen}
-                            aria-invalid={Boolean(countryError)}
-                            aria-describedby={countryError ? "signup-country-error" : undefined}
-                            onClick={() => setIsCountryOpen((prev) => !prev)}
-                            className={`${styles.countryButton} ${
-                                isCountryOpen ? styles.countryButtonOpen : ""
-                            } ${!selectedCountry ? styles.countryPlaceholder : ""} ${
-                                countryError ? styles.countryButtonError : ""
-                            }`}
-                        >
-                            <span className={styles.inputIcon} aria-hidden="true">
-                                <Globe size={16} strokeWidth={1.7} />
-                            </span>
-                            <span className={styles.countryValue}>
-                                {selectedCountry || "Select your country"}
-                            </span>
-                            <ChevronDown
-                                size={16}
-                                className={`${styles.countryChevron} ${
-                                    isCountryOpen ? styles.countryChevronOpen : ""
-                                }`}
-                            />
-                        </button>
-
-                        {isCountryOpen && (
-                            <div className={styles.countryDropdown}>
-                                <div className={styles.countrySearchWrap}>
-                                    <Search size={14} className={styles.countrySearchIcon} />
-                                    <input
-                                        ref={searchInputRef}
-                                        type="text"
-                                        value={countryQuery}
-                                        onChange={(e) => setCountryQuery(e.target.value)}
-                                        onKeyDown={handleCountrySearchKeyDown}
-                                        placeholder="Search country..."
-                                        className={styles.countrySearchInput}
-                                    />
-                                    {countryQuery && (
-                                        <button
-                                            type="button"
-                                            onClick={() => {
-                                                setCountryQuery("");
-                                                searchInputRef.current?.focus();
-                                            }}
-                                            className={styles.countrySearchClear}
-                                            aria-label="Clear search"
-                                        >
-                                            <X size={13} />
-                                        </button>
-                                    )}
-                                </div>
-
-                                <div role="listbox" className={styles.countryList}>
-                                    {filteredCountries.length > 0 ? (
-                                        filteredCountries.map((country, idx) => {
-                                            const isSelected = country === selectedCountry;
-                                            const isHighlighted = idx === activeCountryIndex;
-                                            return (
-                                                <button
-                                                    key={country}
-                                                    type="button"
-                                                    role="option"
-                                                    aria-selected={isSelected}
-                                                    onClick={() => handleSelectCountry(country)}
-                                                    className={`${styles.countryOption} ${
-                                                        isSelected ? styles.countryOptionActive : ""
-                                                    } ${
-                                                        isHighlighted && !isSelected ? styles.countryOptionHighlighted : ""
-                                                    }`}
-                                                >
-                                                    <span>{country}</span>
-                                                    {isSelected && <Check size={14} />}
-                                                </button>
-                                            );
-                                        })
-                                    ) : (
-                                        <div className={styles.countryEmpty}>No countries found</div>
-                                    )}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {countryError && (
-                        <p id="signup-country-error" role="alert" className={styles.errorText}>
-                            {countryError}
-                        </p>
-                    )}
-                </div>
+                <SelectCountry control={control}/>
 
                 <div className={styles.field}>
                     <div className={styles.labelRow}>
@@ -477,14 +296,10 @@ export function SignUpForm() {
                         <span className={styles.hint}>8+ characters</span>
                     </div>
                     <Input
-                        onChange={changePassword}
                         id="signup-password"
-                        name="password"
                         type="password"
-                        required
                         autoComplete="new-password"
-                        defaultValue={state.fields?.password}
-                        error={state.error?.password}
+                        error={errors.password?.message}
                         before={
                             <span className={styles.inputIcon} aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -493,6 +308,10 @@ export function SignUpForm() {
                                 </svg>
                             </span>
                         }
+                        {...register("password", {
+                            onChange: (e) => {
+                                changePassword(e.target.value)                            }
+                        })}
                     />
 
                     <div className={`${styles.strength} ${styles[strengthLevel.modifier]}`}>
@@ -520,12 +339,9 @@ export function SignUpForm() {
                     </div>
                     <Input
                         id="signup-confirm-password"
-                        name="confirmPassword"
                         type="password"
-                        required
                         autoComplete="new-password"
-                        defaultValue={state.fields?.confirmPassword}
-                        error={state.error?.confirmPassword}
+                        error={errors.confirmPassword?.message}
                         before={
                             <span className={styles.inputIcon} aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
@@ -534,23 +350,21 @@ export function SignUpForm() {
                                 </svg>
                             </span>
                         }
+                        {...register("confirmPassword")}
                     />
                 </div>
 
                 <div className={styles.field}>
                     <label className={styles.checkboxRow}>
                         <input
-                            name="terms"
                             type="checkbox"
-                            required
-                            checked={termsAccepted}
-                            onChange={(e) => setTermsAccepted(e.target.checked)}
-                            aria-invalid={Boolean(termsError)}
-                            aria-describedby={termsError ? "signup-terms-error" : undefined}
+                            aria-invalid={Boolean(errors.terms?.message)}
+                            aria-describedby={errors.terms?.message ? "signup-terms-error" : undefined}
                             className={styles.checkboxInput}
+                            {...register("terms")}
                         />
                         <span
-                            className={`${styles.checkboxBox} ${termsError ? styles.checkboxError : ""}`}
+                            className={`${styles.checkboxBox} ${errors.terms?.message ? styles.checkboxError : ""}`}
                             aria-hidden="true"
                         >
                             <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
@@ -570,9 +384,9 @@ export function SignUpForm() {
                         </span>
                     </label>
 
-                    {termsError && (
+                    {errors.terms?.message && (
                         <p id="signup-terms-error" role="alert" className={styles.errorText}>
-                            {termsError}
+                            {errors.terms.message}
                         </p>
                     )}
                 </div>

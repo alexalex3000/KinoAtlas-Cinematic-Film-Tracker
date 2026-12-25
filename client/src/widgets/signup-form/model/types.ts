@@ -1,5 +1,31 @@
 import {z} from "zod";
-import {countryEnum} from "@/entities/film/model/types";
+import { countryEnum, Country } from "@/entities/film/model/types";
+
+export interface FormErrors {
+    server?: string;
+    name?: string;
+    surname?: string;
+    email?: string;
+    password?: string;
+    confirmPassword?: string;
+    country?: string;
+    terms?: string;
+}
+
+export interface FormFields {
+    name?: string;
+    surname?: string;
+    email?: string;
+    password?: string;
+    confirmPassword?: string;
+    country?: Country | "";
+    terms?: boolean;
+}
+
+export interface StateType {
+    success: boolean;
+    error?: FormErrors;
+}
 
 export const registerValidate = z.object({
     name: z
@@ -25,7 +51,26 @@ export const registerValidate = z.object({
         .regex(/[a-z]/, "Password must contain at least one lowercase letter")
         .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
         .regex(/\d/, "Password must contain at least one number"),
-    country: countryEnum,
-});
+    confirmPassword: z
+        .string()
+        .min(8, "Password must be at least 8 characters")
+        .max(72, "Password must be at most 72 characters")
+        .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+        .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+        .regex(/\d/, "Password must contain at least one number"),
+    country: z.union([z.literal(""), countryEnum])
+        .refine((val): boolean => val !== "", {
+            message: "Please select your country",
+        }),
+    terms: z.boolean().refine(value => value === true, {
+        message: "You must accept the terms and conditions to continue"
+    })
+})
+    .refine((data) => data.password === data.confirmPassword, {
+        message: "Passwords do not match",
+        path: ["confirmPassword"]
+    });
 
-export type RegisterType = z.infer<typeof registerValidate>;
+export type RegisterType = z.infer<typeof registerValidate> & {
+    terms: boolean
+};

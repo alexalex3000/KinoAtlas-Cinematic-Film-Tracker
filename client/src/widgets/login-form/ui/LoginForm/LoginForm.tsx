@@ -5,7 +5,7 @@ import styles from "./LoginForm.module.scss";
 import Input from "@/shared/ui/input/Input";
 import OAuthActions from "@/features/auth-oauth/ui/OAuthActions/OAuthActions";
 import {startTransition, useActionState, useEffect} from "react";
-import {FormFields, LoginType, loginValidate, StateType} from "@/widgets/login-form/model/types";
+import {LoginType, loginValidate, StateType} from "@/widgets/login-form/model/types";
 import {loginDrop} from "@/widgets/login-form/api/login";
 import {useRouter} from "next/navigation";
 import {useForm} from "react-hook-form";
@@ -14,11 +14,6 @@ import {zodResolver} from "@hookform/resolvers/zod";
 const loginAction = async (_previousState: StateType, formData: FormData) => {
     const email = ((formData.get("email") as string) || "").trim();
     const password = (formData.get("password") as string) || "";
-
-    const fields: FormFields = {
-        email,
-        password,
-    };
 
     const result = await loginDrop({
         email,
@@ -34,7 +29,6 @@ const loginAction = async (_previousState: StateType, formData: FormData) => {
                         ? result.serverError
                         : "Login failed. Please try again.",
             },
-            fields,
         };
     }
 
@@ -45,7 +39,6 @@ const loginAction = async (_previousState: StateType, formData: FormData) => {
                 email: result.validationErrors.email?._errors?.[0],
                 password: result.validationErrors.password?._errors?.[0],
             },
-            fields,
         };
     }
 
@@ -62,7 +55,7 @@ export function LoginForm() {
         { success: false }
     );
 
-    const {register, handleSubmit, setError, formState: {errors}} = useForm<LoginType>({
+    const {register,handleSubmit, setError, formState: {errors}} = useForm<LoginType>({
         defaultValues: {
             email: "",
             password: "",
@@ -91,11 +84,11 @@ export function LoginForm() {
         }
 
         if (state.error?.email) {
-            setError("email", { type: "server", message: state.error.email });
+            setError("email", { type: "manual", message: state.error.email });
         }
 
         if (state.error?.password) {
-            setError("password", { type: "server", message: state.error.password });
+            setError("password", { type: "manual", message: state.error.password });
         }
 
         if (state.error?.server) {
