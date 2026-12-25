@@ -1,25 +1,19 @@
 "use client";
 
 import styles from "@/widgets/signup-form/ui/SignUpForm/SignUpForm.module.scss";
-import { ChangeEvent, useState } from "react";
+import {ChangeEvent, ComponentProps, useState} from "react";
 
-interface Props {
+interface Props extends Omit<ComponentProps<"input">, "type">{
     id: string;
     type: "password" | "email" | "text";
-    name: string;
-    required?: boolean;
-    onChange?: (e: ChangeEvent<HTMLInputElement>) => void;
-    autoComplete?: string;
     before?: React.ReactNode;
-    placeholder?: string;
-    defaultValue?: string;
     error?: string | string[] | null;
 }
+
 
 export default function Input({
                                   id,
                                   type,
-                                  name,
                                   required,
                                   autoComplete,
                                   placeholder,
@@ -27,6 +21,7 @@ export default function Input({
                                   before,
                                   defaultValue,
                                   error,
+                                  ...props
                               }: Props) {
     const [showPassword, setShowPassword] = useState(false);
 
@@ -45,7 +40,6 @@ export default function Input({
                 {before}
                 <input
                     id={id}
-                    name={name}
                     defaultValue={defaultValue ?? ""}
                     type={resolvedType}
                     required={required}
@@ -57,6 +51,7 @@ export default function Input({
                     className={`${styles.input} ${type === "password" ? styles.inputPassword : ""} ${
                         hasError ? styles.inputError : ""
                     }`}
+                    {...props}
                 />
                 {type === "password" && (
                     <button

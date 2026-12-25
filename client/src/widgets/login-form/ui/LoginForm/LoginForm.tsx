@@ -4,121 +4,109 @@ import Link from "next/link";
 import styles from "./LoginForm.module.scss";
 import Input from "@/shared/ui/input/Input";
 import OAuthActions from "@/features/auth-oauth/ui/OAuthActions/OAuthActions";
-import {useActionState, useEffect, useState} from "react";
-import {loginValidate} from "@/widgets/login-form/model/types";
+import {startTransition, useActionState, useEffect} from "react";
+import {FormFields, LoginType, loginValidate, StateType} from "@/widgets/login-form/model/types";
 import {loginDrop} from "@/widgets/login-form/api/login";
 import {useRouter} from "next/navigation";
+import {useForm} from "react-hook-form";
+import {zodResolver} from "@hookform/resolvers/zod";
 
-interface FormErrors {
-    server?: string;
-    email?: string;
-    password?: string;
-}
+const loginAction = async (_previousState: StateType, formData: FormData) => {
+    const email = ((formData.get("email") as string) || "").trim();
+    const password = (formData.get("password") as string) || "";
 
-interface FormFields {
-    email?: string;
-    password?: string;
-}
+    const fields: FormFields = {
+        email,
+        password,
+    };
 
-interface StateType {
-    success: boolean;
-    error?: FormErrors;
-    fields?: FormFields;
+    const result = await loginDrop({
+        email,
+        password,
+    });
+
+    if (result?.serverError) {
+        return {
+            success: false,
+            error: {
+                server:
+                    typeof result.serverError === "string"
+                        ? result.serverError
+                        : "Login failed. Please try again.",
+            },
+            fields,
+        };
+    }
+
+    if (result?.validationErrors) {
+        return {
+            success: false,
+            error: {
+                email: result.validationErrors.email?._errors?.[0],
+                password: result.validationErrors.password?._errors?.[0],
+            },
+            fields,
+        };
+    }
+
+    return {
+        success: true,
+    };
 }
 
 export function LoginForm() {
     const router = useRouter()
 
     const [state, formAction, isPending] = useActionState<StateType, FormData>(
-        async (_previousState, formData) => {
-            const email = ((formData.get("email") as string) || "").trim();
-            const password = (formData.get("password") as string) || "";
-
-            const fields: FormFields = {
-                email,
-                password,
-            };
-
-            const errors: FormErrors = {};
-
-            const parsed = loginValidate.safeParse({
-                email,
-                password,
-            });
-
-            if (!parsed.success) {
-                for (const issue of parsed.error.issues) {
-                    const key = issue.path[0] as keyof FormErrors | undefined;
-                    if (key && !errors[key]) {
-                        errors[key] = issue.message;
-                    }
-                }
-            }
-
-            if (Object.keys(errors).length > 0) {
-                return {
-                    success: false,
-                    error: errors,
-                    fields,
-                };
-            }
-
-            const result = await loginDrop({
-                email: parsed.data!.email,
-                password: parsed.data!.password,
-            });
-
-            if (result?.serverError) {
-                return {
-                    success: false,
-                    error: {
-                        server:
-                            typeof result.serverError === "string"
-                                ? result.serverError
-                                : "Registration failed. Please try again.",
-                    },
-                    fields,
-                };
-            }
-
-            if (result?.validationErrors) {
-                return {
-                    success: false,
-                    error: {
-                        email: result.validationErrors.email?._errors?.[0],
-                        password: result.validationErrors.password?._errors?.[0],
-                    },
-                    fields,
-                };
-            }
-
-            return {
-                success: true,
-            };
-        },
-        {
-            success: false,
-        }
+        loginAction,
+        { success: false }
     );
+
+    const {register, handleSubmit, setError, formState: {errors}} = useForm<LoginType>({
+        defaultValues: {
+            email: "",
+            password: "",
+        },
+        mode: "onSubmit",
+        shouldFocusError: true,
+        reValidateMode: "onChange",
+        resolver: zodResolver(loginValidate)
+    })
+
+    const handleLogin = (data: LoginType) => {
+        const formData = new FormData()
+        formData.append("email", data.email)
+        formData.append("password", data.password)
+
+        startTransition(() => {
+            formAction(formData)
+        })
+    }
 
     useEffect(() => {
         if (state.success) {
             router.replace("/films/catalog");
             router.refresh();
+            return
         }
-    }, [state.success, router]);
+
+        if (state.error?.email) {
+            setError("email", { type: "server", message: state.error.email });
+        }
+
+        if (state.error?.password) {
+            setError("password", { type: "server", message: state.error.password });
+        }
+
+        if (state.error?.server) {
+            setError("root.server", { type: "server", message: state.error.server });
+        }
+    }, [state, router]);
 
 
     return (
         <div className={styles.wrapper}>
             <div className={styles.header}>
-                <div className={styles.kicker}>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                        <rect x="4" y="11" width="16" height="10" rx="2" stroke="currentColor" strokeWidth="1.8" />
-                        <path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-                    </svg>
-                    <span>AUTHENTICATION DESK</span>
-                </div>
                 <h1 className={styles.title}>Welcome back</h1>
                 <p className={styles.subtitle}>
                     Sign in to access your curated cinema atlas, film logs, and taste telemetry.
@@ -131,10 +119,10 @@ export function LoginForm() {
                 <span>OR CONTINUE WITH EMAIL</span>
             </div>
 
-            <form className={styles.form} noValidate action={formAction}>
-                {state.error?.server && (
+            <form className={styles.form} noValidate onSubmit={handleSubmit(handleLogin)}>
+                {errors.root?.server && (
                     <div role="alert" className={styles.serverError}>
-                        {state.error.server}
+                        {errors.root.server.message}
                     </div>
                 )}
 
@@ -146,12 +134,9 @@ export function LoginForm() {
                     </div>
                     <Input
                         id="login-email"
-                        name="email"
                         type="email"
-                        required
                         autoComplete="email"
-                        defaultValue={state.fields?.email}
-                        error={state.error?.email}
+                        error={errors.email?.message}
                         placeholder="curator@kinoatlas.film"
                         before={
                             <span className={styles.inputIcon} aria-hidden="true">
@@ -161,6 +146,7 @@ export function LoginForm() {
                                 </svg>
                             </span>
                         }
+                        {...register("email")}
                     />
                 </div>
 
@@ -175,11 +161,8 @@ export function LoginForm() {
                     </div>
                     <Input
                         id="login-password"
-                        name="password"
                         type="password"
-                        required
-                        defaultValue={state.fields?.password}
-                        error={state.error?.password}
+                        error={errors.password?.message}
                         autoComplete="current-password"
                         before={
                             <span className={styles.inputIcon} aria-hidden="true">
@@ -189,6 +172,7 @@ export function LoginForm() {
                                 </svg>
                             </span>
                         }
+                        {...register("password")}
                     />
                 </div>
 

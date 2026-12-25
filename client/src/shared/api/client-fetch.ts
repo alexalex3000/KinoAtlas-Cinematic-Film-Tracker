@@ -68,5 +68,3 @@ export async function clientFetch<T>(
 
     return parseApiResponse<T>(response);
 }
-
-//TODO пофиксить баги после QA

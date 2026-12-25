@@ -1,5 +1,26 @@
 import {z} from "zod";
 
+export interface FormActionState{
+    success: boolean
+}
+
+export interface FormErrors {
+    server?: string;
+    email?: string;
+    password?: string;
+}
+
+export interface FormFields {
+    email?: string;
+    password?: string;
+}
+
+export interface StateType {
+    success: boolean;
+    error?: FormErrors;
+    fields?: FormFields;
+}
+
 export const loginValidate = z.object({
     email: z
         .string()
