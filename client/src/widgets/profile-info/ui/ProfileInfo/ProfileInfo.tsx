@@ -24,6 +24,7 @@ import styles from "./ProfileInfo.module.scss";
 import {useUserStore} from "@/entities/user/model/user-store";
 import {AuthUser} from "@/entities/user/model/types";
 import ChangeAvatar from "@/features/change-avatar/ui/ChangeAvatar/ChangeAvatar";
+import Verifed from "@/shared/ui/verifed/Verifed";
 
 export function ProfileInfo() {
     const user = useUserStore(state => state.user)
@@ -180,10 +181,7 @@ function ProfileInfoForm({user}: Props){
                             <label htmlFor="profile-email" className={styles.label}>
                                 Email Address
                             </label>
-                            <span className={styles.verifiedBadge}>
-              <BadgeCheck size={12} />
-              <span>Verified</span>
-            </span>
+                            <Verifed/>
                         </div>
                         <div className={styles.inputWrap}>
                             <Mail size={17} strokeWidth={1.7} className={styles.inputIcon} />

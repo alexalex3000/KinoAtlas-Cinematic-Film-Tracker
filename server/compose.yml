@@ -10,13 +10,11 @@ services:
       - '6000:5432'
     volumes:
       - pgdata:/var/lib/postgresql/
-
   rustfs-permissions:
     image: alpine:latest
     volumes:
       - rustfs_data:/data
     command: sh -c "chown -R 10001:10001 /data"
-
   s3:
     image: rustfs/rustfs:latest
     container_name: kino_atlas_s3
@@ -37,6 +35,12 @@ services:
     volumes:
       - rustfs_data:/data
 
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: kino_atlas_mail
+    ports:
+      - '1025:1025'
+      - '8025:8025'
 volumes:
   pgdata:
   rustfs_data:
