@@ -1,15 +1,21 @@
 import { relations } from "drizzle-orm";
 import {sessionSchema} from "../modules/auth/auth.schema";
 import {collectionFilmSchema, collectionSchema} from "../modules/collection/collection.schema";
-import {userFavoritePersonSchema, userFilmSchema, userSchema} from "../modules/user/user.schema";
+import {
+    userFavoritePersonSchema,
+    userFilmSchema,
+    userSchema,
+    userVerificationCodeSchema
+} from "../modules/user/user.schema";
 import {filmPersonSchema, filmSchema} from "../modules/film/film.schema";
 import {personSchema} from "../modules/person/person.schema";
 
-export const userRelations = relations(userSchema, ({ many }) => ({
+export const userRelations = relations(userSchema, ({ one,many }) => ({
     sessions: many(sessionSchema),
     collections: many(collectionSchema),
     userFilms: many(userFilmSchema),
     userPersons: many(userFavoritePersonSchema),
+    userVerificationCode: one(userVerificationCodeSchema)
 }));
 
 export const sessionRelations = relations(sessionSchema, ({ one }) => ({
@@ -81,3 +87,10 @@ export const userPersonRelations = relations(userFavoritePersonSchema, ({ one })
         references: [personSchema.id],
     }),
 }));
+
+export const userVerificationCodeRelation = relations(userVerificationCodeSchema, ({ one }) => ({
+    user: one(userSchema, {
+        fields: [userVerificationCodeSchema.userId],
+        references: [userSchema.id]
+    })
+}))

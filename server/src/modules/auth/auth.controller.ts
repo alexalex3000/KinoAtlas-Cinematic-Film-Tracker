@@ -111,7 +111,7 @@ class AuthController {
             res.cookie("refreshToken", result.tokens.refreshToken, REFRESH_COOKIE_OPTIONS);
 
             return res.redirect(`${clientUrl}/films`);
-        } catch(e) {
+        } catch (e) {
             console.log(e)
 
             return res.redirect(`${clientUrl}/login?error=oauth_failed`);
@@ -203,6 +203,14 @@ class AuthController {
             next(e);
         }
     };
+
+    async verifyEmail(req: AuthorizedRequest, res: Response, next: NextFunction) {
+        try {
+
+        } catch (e) {
+            next(e);
+        }
+    }
 }
 
 export const authControllerExample = new AuthController();

@@ -40,6 +40,12 @@ authRoute
         authControllerExample.logout
     );
 
+authRoute
+    .route("/email/verify")
+    .post(
+        authMiddleware
+    )
+
 authRoute.get("/google", authControllerExample.googleAuth);
 authRoute.get("/google/callback", authControllerExample.googleCallback);
 authRoute.get("/github", authControllerExample.githubAuth);

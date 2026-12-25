@@ -1,4 +1,4 @@
-import {check, pgEnum, pgTable, primaryKey, text, uuid, varchar} from "drizzle-orm/pg-core";
+import {check, integer, pgEnum, pgTable, primaryKey, text, timestamp, uuid, varchar} from "drizzle-orm/pg-core";
 import {sql} from "drizzle-orm";
 import {filmSchema} from "../film/film.schema";
 import {personSchema} from "../person/person.schema";
@@ -53,3 +53,12 @@ export const userFavoritePersonSchema = pgTable("user_person", {
         primaryKey({columns: [table.personId, table.userId, table.role]})
     ]
 )
+
+export const userVerificationCodeSchema = pgTable("user_code", {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull().references(() => userSchema.id),
+    codeHash: text("code_hash").notNull(),
+    attempts: integer("attempts").default(0),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+})
