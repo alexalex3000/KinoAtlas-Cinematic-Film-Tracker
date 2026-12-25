@@ -4,23 +4,6 @@ import {Camera, Globe, LogOut} from "lucide-react";
 import styles from "./ProfileHero.module.scss";
 import {useUserStore} from "@/entities/user/model/user-store";
 
-const MOCK_USER = {
-    name: "Jean-Luc",
-    surname: "Godard",
-    email: "curator@kinoatlas.film",
-    country: "France",
-    logoUrl: null as string | null,
-    role: "user" as "user" | "admin",
-    memberSince: "2026",
-};
-
-const MOCK_STATS = {
-    watched: 142,
-    favorites: 38,
-    wanted: 24,
-    collections: 6,
-};
-
 export function ProfileHero() {
     const user = useUserStore(state => state.user);
     const stats = useUserStore(state => state.userStats);

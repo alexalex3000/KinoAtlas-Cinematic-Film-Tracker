@@ -23,6 +23,7 @@ export interface AuthUser {
     logoUrl: string | null;
     country: Country | null;
     role: "user" | "admin";
+    emailVerifiedAt: string | null;
 }
 
 export interface UserStats {

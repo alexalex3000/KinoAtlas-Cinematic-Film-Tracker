@@ -1,10 +1,7 @@
-import {Country} from "../../db/enums";
-
 import { z } from "zod";
-import { countryEnum, userRoleEnum } from "../../db/enums";
+import { countryEnum } from "../../db/enums";
 
 export const userValidate = z.object({
-    id: z.string().uuid("Invalid user id"),
     name: z
         .string()
         .trim()
@@ -28,7 +25,6 @@ export const userValidate = z.object({
         .url("Invalid logo URL")
         .nullable(),
     country: z.enum(countryEnum.enumValues).nullable(),
-    role: z.enum(userRoleEnum.enumValues),
 }).partial();
 
 export type User = Required<z.infer<typeof userValidate>>

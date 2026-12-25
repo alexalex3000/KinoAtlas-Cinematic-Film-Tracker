@@ -17,7 +17,7 @@ export function UserProvider({user, userStats, children}: Props){
     useEffect(() => {
         setUser(user)
         setUserStats(userStats)
-    }, [setUser, user]);
+    }, [setUser, setUserStats, user, userStats]);
 
     return (
         <>
