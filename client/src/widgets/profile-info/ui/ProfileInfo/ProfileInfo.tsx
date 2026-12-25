@@ -25,6 +25,8 @@ import {useUserStore} from "@/entities/user/model/user-store";
 import {AuthUser} from "@/entities/user/model/types";
 import ChangeAvatar from "@/features/change-avatar/ui/ChangeAvatar/ChangeAvatar";
 import Verifed from "@/shared/ui/verifed/Verifed";
+import {VerifyEmailButton} from "@/widgets/profile-info/ui/VerifyEmailButton/VerifyEmailButton";
+import VerifyEmailBlock from "@/features/verify-email/ui/VerifyEmailBlock/VerifyEmailBlock";
 
 export function ProfileInfo() {
     const user = useUserStore(state => state.user)
@@ -43,8 +45,7 @@ interface Props{
 }
 
 function ProfileInfoForm({user}: Props){
-    const {name, surname, email, country, logoUrl} = user
-
+    const {name, surname, email, country, logoUrl, emailVerifiedAt} = user
     const [selectedCountry, setSelectedCountry] = useState<Country | "">(country ?? "")
     const [isCountryOpen, setIsCountryOpen] = useState(false);
     const [countryQuery, setCountryQuery] = useState("");
@@ -177,12 +178,8 @@ function ProfileInfoForm({user}: Props){
                     </div>
 
                     <div className={styles.field}>
-                        <div className={styles.labelRow}>
-                            <label htmlFor="profile-email" className={styles.label}>
-                                Email Address
-                            </label>
-                            <Verifed/>
-                        </div>
+                        <VerifyEmailBlock email={email} isVerifed={Boolean(emailVerifiedAt)}/>
+
                         <div className={styles.inputWrap}>
                             <Mail size={17} strokeWidth={1.7} className={styles.inputIcon} />
                             <input

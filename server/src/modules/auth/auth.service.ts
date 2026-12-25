@@ -265,8 +265,17 @@ class AuthService {
             .from(userVerificationCodeSchema)
             .where(eq(userVerificationCodeSchema.userId, id));
 
-        if (currentCode && Date.now() - currentCode.createdAt.getTime() < 60 * 1000) {
-            throw new HttpError(429, "Please wait a minute before requesting a new code");
+        const RESEND_COOLDOWN_MS = 60 * 1000;
+
+        if (currentCode) {
+            const elapsedMs = Date.now() - currentCode.createdAt.getTime();
+            if (elapsedMs < RESEND_COOLDOWN_MS) {
+                const retryAfter = Math.ceil((RESEND_COOLDOWN_MS - elapsedMs) / 1000);
+                throw new HttpError(
+                    429,
+                    `Please wait ${retryAfter}s before requesting a new code`
+                );
+            }
         }
 
         const code = crypto.randomInt(0, 1_000_000).toString().padStart(6, "0");
