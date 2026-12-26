@@ -1,13 +1,14 @@
 "use client";
 
 import styles from "@/widgets/signup-form/ui/SignUpForm/SignUpForm.module.scss";
-import {ChangeEvent, ComponentProps, useState} from "react";
+import {ComponentProps, useState} from "react";
 
 interface Props extends Omit<ComponentProps<"input">, "type">{
     id: string;
     type: "password" | "email" | "text";
     before?: React.ReactNode;
     error?: string | string[] | null;
+    variant?: "default" | "lowest";
 }
 
 
@@ -21,6 +22,8 @@ export default function Input({
                                   before,
                                   defaultValue,
                                   error,
+                                  variant = "default",
+                                  className,
                                   ...props
                               }: Props) {
     const [showPassword, setShowPassword] = useState(false);
@@ -40,7 +43,7 @@ export default function Input({
                 {before}
                 <input
                     id={id}
-                    defaultValue={defaultValue ?? ""}
+                    defaultValue={defaultValue}
                     type={resolvedType}
                     required={required}
                     onChange={onChange}
@@ -48,9 +51,9 @@ export default function Input({
                     aria-invalid={hasError}
                     aria-describedby={hasError ? errorId : undefined}
                     placeholder={type === "password" ? "••••••••••••" : placeholder}
-                    className={`${styles.input} ${type === "password" ? styles.inputPassword : ""} ${
-                        hasError ? styles.inputError : ""
-                    }`}
+                    className={`${styles.input} ${variant === "lowest" ? styles.inputLowest : ""} ${
+                        type === "password" ? styles.inputPassword : ""
+                    } ${hasError ? styles.inputError : ""} ${className ?? ""}`}
                     {...props}
                 />
                 {type === "password" && (

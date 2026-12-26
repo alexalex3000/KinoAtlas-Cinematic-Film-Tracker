@@ -1,126 +1,102 @@
 "use client";
 
-import {
-    ChangeEvent,
-    KeyboardEvent as ReactKeyboardEvent,
-    useEffect,
-    useMemo,
-    useRef,
-    useState,
-} from "react";
-import {
-    BadgeCheck,
-    Check,
-    ChevronDown,
-    Globe,
-    IdCard,
-    Mail,
-    Search,
-    User,
-    X,
-} from "lucide-react";
-import { countries, Country } from "@/entities/film/model/types";
+import { IdCard, Mail, User } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import styles from "./ProfileInfo.module.scss";
-import {useUserStore} from "@/entities/user/model/user-store";
-import {AuthUser} from "@/entities/user/model/types";
+import { useUserStore } from "@/entities/user/model/user-store";
+import { AuthUser } from "@/entities/user/model/types";
 import ChangeAvatar from "@/features/change-avatar/ui/ChangeAvatar/ChangeAvatar";
-import Verifed from "@/shared/ui/verifed/Verifed";
-import {VerifyEmailButton} from "@/widgets/profile-info/ui/VerifyEmailButton/VerifyEmailButton";
 import VerifyEmailBlock from "@/features/verify-email/ui/VerifyEmailBlock/VerifyEmailBlock";
+import Input from "@/shared/ui/input/Input";
+import SelectCountry from "@/widgets/signup-form/ui/SelectCountry/SelectCountry";
+import { ChangeUserType, changeUserValidate } from "@/widgets/profile-info/model/types";
+import { changeMeDrop } from "@/widgets/profile-info/api/changeMe.action";
 
 export function ProfileInfo() {
-    const user = useUserStore(state => state.user)
+    const user = useUserStore((state) => state.user);
 
-    if(!user){
-        return null
+    if (!user) {
+        return null;
     }
 
-    return (
-        <ProfileInfoForm user={user}/>
-    )
+    return <ProfileInfoForm user={user} />;
 }
 
-interface Props{
-    user: AuthUser
+interface Props {
+    user: AuthUser;
 }
 
-function ProfileInfoForm({user}: Props){
-    const {name, surname, email, country, logoUrl, emailVerifiedAt} = user
-    const [selectedCountry, setSelectedCountry] = useState<Country | "">(country ?? "")
-    const [isCountryOpen, setIsCountryOpen] = useState(false);
-    const [countryQuery, setCountryQuery] = useState("");
-    const [activeCountryIndex, setActiveCountryIndex] = useState(0);
-
-    const countryRef = useRef<HTMLDivElement>(null);
-    const searchInputRef = useRef<HTMLInputElement>(null);
+function ProfileInfoForm({ user }: Props) {
+    const setUser = useUserStore((state) => state.setUser);
+    const { name, surname, email, country, logoUrl, emailVerifiedAt } = user;
 
     const initials =
         `${name?.[0] ?? ""}${surname?.[0] ?? ""}`.toUpperCase() || "KA";
 
-    const filteredCountries = useMemo(() => {
-        const q = countryQuery.trim().toLowerCase();
-        if (!q) return countries;
-        return countries.filter((country) => country.toLowerCase().includes(q));
-    }, [countryQuery]);
+    const {
+        control,
+        register,
+        handleSubmit,
+        setError,
+        reset,
+        formState: { errors, isDirty, isSubmitting },
+    } = useForm<ChangeUserType>({
+        defaultValues: {
+            name,
+            surname: surname ?? "",
+            country: country ?? undefined,
+        },
+        mode: "onSubmit",
+        reValidateMode: "onChange",
+        shouldFocusError: true,
+        resolver: zodResolver(changeUserValidate),
+    });
 
-    useEffect(() => {
-        setActiveCountryIndex(0);
-    }, [countryQuery, isCountryOpen]);
+    const onSubmit = async (data: ChangeUserType) => {
+        const result = await changeMeDrop(data);
 
-    useEffect(() => {
-        if (!isCountryOpen) return;
+        if (result?.serverError) {
+            setError("root.server", {
+                type: "server",
+                message:
+                    typeof result.serverError === "string"
+                        ? result.serverError
+                        : "Failed to update profile. Please try again.",
+            });
+            return;
+        }
 
-        searchInputRef.current?.focus();
-
-        const handleClickOutside = (event: MouseEvent) => {
-            if (
-                countryRef.current &&
-                !countryRef.current.contains(event.target as Node)
-            ) {
-                setIsCountryOpen(false);
+        if (result?.validationErrors) {
+            if (result.validationErrors.name?._errors?.[0]) {
+                setError("name", {
+                    type: "server",
+                    message: result.validationErrors.name._errors[0],
+                });
             }
-        };
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                setIsCountryOpen(false);
+            if (result.validationErrors.surname?._errors?.[0]) {
+                setError("surname", {
+                    type: "server",
+                    message: result.validationErrors.surname._errors[0],
+                });
             }
-        };
-
-        document.addEventListener("mousedown", handleClickOutside);
-        document.addEventListener("keydown", handleKeyDown);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            document.removeEventListener("keydown", handleKeyDown);
-        };
-    }, [isCountryOpen]);
-
-    const handleSelectCountry = (country: Country) => {
-        setSelectedCountry(country);
-        setIsCountryOpen(false);
-        setCountryQuery("");
-    };
-
-    const handleCountrySearchKeyDown = (
-        event: ReactKeyboardEvent<HTMLInputElement>
-    ) => {
-        if (filteredCountries.length === 0) return;
-
-        if (event.key === "ArrowDown") {
-            event.preventDefault();
-            setActiveCountryIndex((prev) => (prev + 1) % filteredCountries.length);
-        } else if (event.key === "ArrowUp") {
-            event.preventDefault();
-            setActiveCountryIndex(
-                (prev) => (prev - 1 + filteredCountries.length) % filteredCountries.length
-            );
-        } else if (event.key === "Enter") {
-            event.preventDefault();
-            const picked =
-                filteredCountries[activeCountryIndex] ?? filteredCountries[0];
-            if (picked) {
-                handleSelectCountry(picked);
+            if (result.validationErrors.country?._errors?.[0]) {
+                setError("country", {
+                    type: "server",
+                    message: result.validationErrors.country._errors[0],
+                });
             }
+            return;
+        }
+
+        const updatedUser = result?.data?.user;
+        if (updatedUser) {
+            setUser(updatedUser);
+            reset({
+                name: updatedUser.name,
+                surname: updatedUser.surname ?? "",
+                country: updatedUser.country ?? undefined,
+            });
         }
     };
 
@@ -137,162 +113,89 @@ function ProfileInfoForm({user}: Props){
 
             <div className={styles.content}>
                 <ChangeAvatar logoUrl={logoUrl} initials={initials} />
-                <form className={styles.form}>
+
+                <form
+                    className={styles.form}
+                    onSubmit={handleSubmit(onSubmit)}
+                    noValidate
+                >
+                    {errors.root?.server?.message && (
+                        <div role="alert" className={styles.serverError}>
+                            {errors.root.server.message}
+                        </div>
+                    )}
+
                     <div className={styles.nameRow}>
                         <div className={styles.field}>
                             <label htmlFor="profile-name" className={styles.label}>
                                 Name
                             </label>
-                            <div className={styles.inputWrap}>
-                                <IdCard size={17} strokeWidth={1.7} className={styles.inputIcon} />
-                                <input
-                                    id="profile-name"
-                                    name="name"
-                                    type="text"
-                                    minLength={3}
-                                    maxLength={20}
-                                    required
-                                    placeholder="Jean-Luc"
-                                    className={styles.input}
-                                />
-                            </div>
+                            <Input
+                                id="profile-name"
+                                type="text"
+                                variant="lowest"
+                                placeholder="Jean-Luc"
+                                error={errors.name?.message}
+                                before={
+                                    <IdCard
+                                        size={17}
+                                        strokeWidth={1.7}
+                                        className={styles.inputIcon}
+                                    />
+                                }
+                                {...register("name")}
+                            />
                         </div>
 
                         <div className={styles.field}>
                             <label htmlFor="profile-surname" className={styles.label}>
                                 Surname
                             </label>
-                            <div className={styles.inputWrap}>
-                                <User size={17} strokeWidth={1.7} className={styles.inputIcon} />
-                                <input
-                                    id="profile-surname"
-                                    name="surname"
-                                    type="text"
-                                    minLength={3}
-                                    maxLength={20}
-                                    placeholder="Godard"
-                                    className={styles.input}
-                                />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className={styles.field}>
-                        <VerifyEmailBlock email={email} isVerifed={Boolean(emailVerifiedAt)}/>
-
-                        <div className={styles.inputWrap}>
-                            <Mail size={17} strokeWidth={1.7} className={styles.inputIcon} />
-                            <input
-                                id="profile-email"
-                                name="email"
-                                type="email"
-                                required
-                                placeholder="curator@kinoatlas.film"
-                                className={styles.input}
+                            <Input
+                                id="profile-surname"
+                                type="text"
+                                variant="lowest"
+                                placeholder="Godard"
+                                error={errors.surname?.message}
+                                before={
+                                    <User
+                                        size={17}
+                                        strokeWidth={1.7}
+                                        className={styles.inputIcon}
+                                    />
+                                }
+                                {...register("surname")}
                             />
                         </div>
                     </div>
 
-                    <div className={styles.field} ref={countryRef}>
-                        <label htmlFor="profile-country" className={styles.label}>
-                            Country
-                        </label>
+                    <div className={styles.field}>
+                        <VerifyEmailBlock
+                            email={email}
+                            isVerifed={Boolean(emailVerifiedAt)}
+                        />
 
-                        <div className={styles.countrySelect}>
-                            <input type="hidden" name="country" value={selectedCountry} />
-
-                            <button
-                                id="profile-country"
-                                type="button"
-                                aria-haspopup="listbox"
-                                aria-expanded={isCountryOpen}
-                                onClick={() => setIsCountryOpen((prev) => !prev)}
-                                className={`${styles.countryButton} ${
-                                    isCountryOpen ? styles.countryButtonOpen : ""
-                                } ${!selectedCountry ? styles.countryPlaceholder : ""}`}
-                            >
-                                <Globe
-                                    size={17}
-                                    strokeWidth={1.7}
-                                    className={styles.countryIcon}
-                                />
-                                <span className={styles.countryValue}>
-                {selectedCountry || "Select your country"}
-              </span>
-                                <ChevronDown
-                                    size={17}
-                                    className={`${styles.countryChevron} ${
-                                        isCountryOpen ? styles.countryChevronOpen : ""
-                                    }`}
-                                />
-                            </button>
-
-                            {isCountryOpen && (
-                                <div className={styles.countryDropdown}>
-                                    <div className={styles.countrySearchWrap}>
-                                        <Search size={14} className={styles.countrySearchIcon} />
-                                        <input
-                                            ref={searchInputRef}
-                                            type="text"
-                                            value={countryQuery}
-                                            onChange={(e) => setCountryQuery(e.target.value)}
-                                            onKeyDown={handleCountrySearchKeyDown}
-                                            placeholder="Search country..."
-                                            className={styles.countrySearchInput}
-                                        />
-                                        {countryQuery && (
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    setCountryQuery("");
-                                                    searchInputRef.current?.focus();
-                                                }}
-                                                aria-label="Clear search"
-                                                className={styles.countrySearchClear}
-                                            >
-                                                <X size={13} />
-                                            </button>
-                                        )}
-                                    </div>
-
-                                    <div role="listbox" className={styles.countryList}>
-                                        {filteredCountries.length > 0 ? (
-                                            filteredCountries.map((country, idx) => {
-                                                const isSelected = country === selectedCountry;
-                                                const isHighlighted = idx === activeCountryIndex;
-                                                return (
-                                                    <button
-                                                        key={country}
-                                                        type="button"
-                                                        role="option"
-                                                        aria-selected={isSelected}
-                                                        onClick={() => handleSelectCountry(country)}
-                                                        className={`${styles.countryOption} ${
-                                                            isSelected ? styles.countryOptionActive : ""
-                                                        } ${
-                                                            isHighlighted && !isSelected
-                                                                ? styles.countryOptionHighlighted
-                                                                : ""
-                                                        }`}
-                                                    >
-                                                        <span>{country}</span>
-                                                        {isSelected && <Check size={14} />}
-                                                    </button>
-                                                );
-                                            })
-                                        ) : (
-                                            <div className={styles.countryEmpty}>
-                                                No countries found
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
+                        <div className={styles.inputWrap}>
+                            <Mail
+                                size={17}
+                                strokeWidth={1.7}
+                                className={styles.inputIcon}
+                            />
+                            <div className={`${styles.input} ${styles.inputReadonly}`}>
+                                <span>{email}</span>
+                            </div>
                         </div>
                     </div>
+
+                    <SelectCountry name="country" control={control} variant="lowest" />
+
                     <div className={styles.footer}>
-                        <button type="submit" className={styles.saveBtn}>
-                            Save Profile Changes
+                        <button
+                            type="submit"
+                            disabled={!isDirty || isSubmitting}
+                            className={styles.saveBtn}
+                        >
+                            {isSubmitting ? "Saving..." : "Save Profile Changes"}
                         </button>
                     </div>
                 </form>

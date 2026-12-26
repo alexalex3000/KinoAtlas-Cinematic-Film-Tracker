@@ -110,7 +110,7 @@ class UserController{
         }
     }
 
-    async changeMe(req: AuthorizedRequest<{}, {}, {userData: Partial<User>}>, res: Response, next: NextFunction){
+    async changeMe(req: AuthorizedRequest<{}, {}, Partial<User>>, res: Response, next: NextFunction){
         try{
             const id = req.user!.id
 
@@ -118,7 +118,7 @@ class UserController{
                 throw new HttpError(401, "User not found");
             }
 
-            const user = await userServiceExample.changeUser(id, req.body.userData)
+            const user = await userServiceExample.changeUser(id, req.body)
 
             res.status(200).json({
                 success: true,

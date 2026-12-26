@@ -2,12 +2,20 @@ import styles from "@/widgets/signup-form/ui/SignUpForm/SignUpForm.module.scss";
 import {KeyboardEvent as ReactKeyboardEvent, useEffect, useMemo, useRef, useState} from "react";
 import {countries, Country} from "@/entities/film/model/types";
 import {Check, ChevronDown, Globe, Search, X} from "lucide-react";
-import {Control, useController, useFormContext} from "react-hook-form";
-import {RegisterType} from "@/widgets/signup-form/model/types";
+import {Control, FieldValues, Path, useController} from "react-hook-form";
 
-export default function SelectCountry({control}: {control: Control<RegisterType>}){
-    const {field, formState: {errors}} = useController({control, name: "country"})
+interface Props<T extends FieldValues> {
+    control: Control<T>;
+    name: Path<T>;
+    variant?: "default" | "lowest";
+}
 
+export default function SelectCountry<T extends FieldValues>({
+    control,
+    name,
+    variant = "default",
+}: Props<T>) {
+    const {field, fieldState: {error}} = useController({control, name})
     const [isCountryOpen, setIsCountryOpen] = useState(false);
     const [countryQuery, setCountryQuery] = useState("");
     const [activeCountryIndex, setActiveCountryIndex] = useState(0);
@@ -19,7 +27,7 @@ export default function SelectCountry({control}: {control: Control<RegisterType>
         if (!q) return countries;
         return countries.filter((country) => country.toLowerCase().includes(q));
     }, [countryQuery]);
-``
+
     useEffect(() => {
         setActiveCountryIndex(0);
     }, [countryQuery, isCountryOpen]);
@@ -82,20 +90,22 @@ export default function SelectCountry({control}: {control: Control<RegisterType>
             </div>
 
             <div className={styles.countrySelect}>
-                <input type="hidden" name="country" value={field.value} />
+                <input type="hidden" name={field.name} value={field.value ?? ""} />
 
                 <button
                     id="signup-country"
                     type="button"
                     aria-haspopup="listbox"
                     aria-expanded={isCountryOpen}
-                    aria-invalid={Boolean(errors.country?.message)}
-                    aria-describedby={errors.country?.message ? "signup-country-error" : undefined}
+                    aria-invalid={Boolean(error?.message)}
+                    aria-describedby={error?.message ? "signup-country-error" : undefined}
                     onClick={() => setIsCountryOpen((prev) => !prev)}
                     className={`${styles.countryButton} ${
+                        variant === "lowest" ? styles.countryButtonLowest : ""
+                    } ${
                         isCountryOpen ? styles.countryButtonOpen : ""
                     } ${!field.value ? styles.countryPlaceholder : ""} ${
-                        errors.country?.message ? styles.countryButtonError : ""
+                        error?.message ? styles.countryButtonError : ""
                     }`}
                 >
                             <span className={styles.inputIcon} aria-hidden="true">
@@ -171,9 +181,9 @@ export default function SelectCountry({control}: {control: Control<RegisterType>
                 )}
             </div>
 
-            {errors.country?.message && (
+            {error?.message && (
                 <p id="signup-country-error" role="alert" className={styles.errorText}>
-                    {errors.country?.message}
+                    {error?.message}
                 </p>
             )}
         </div>

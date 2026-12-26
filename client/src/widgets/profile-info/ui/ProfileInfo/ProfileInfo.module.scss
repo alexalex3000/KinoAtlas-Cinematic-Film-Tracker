@@ -101,21 +101,17 @@
 }
 
 .inputIcon {
-  display: none;
+  display: inline-flex;
   position: absolute;
   left: 14px;
   color: var(--color-outline);
   pointer-events: none;
-
-  @media (min-width: 640px) {
-    display: inline-flex;
-  }
 }
 
 .input {
   width: 100%;
   height: 46px;
-  padding: 0 14px;
+  padding: 0 14px 0 42px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background-color: var(--color-surface-container-lowest);
@@ -132,9 +128,22 @@
     background-color: var(--color-surface-container);
     border-color: var(--color-primary-container);
   }
+}
 
-  @media (min-width: 640px) {
-    padding-left: 42px;
+.inputReadonly {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background-color: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.06);
+  color: rgba(227, 225, 233, 0.72);
+  cursor: default;
+  user-select: text;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -350,6 +359,16 @@
   }
 }
 
+.serverError {
+  padding: 11px 14px;
+  border-radius: 8px;
+  background-color: rgba(255, 107, 107, 0.1);
+  border: 1px solid rgba(255, 107, 107, 0.32);
+  color: var(--color-error);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
 .saveBtn {
   width: 100%;
   height: 46px;
@@ -362,14 +381,20 @@
   font-weight: 600;
   cursor: pointer;
   box-shadow: 0 8px 22px rgba(245, 166, 35, 0.18);
-  transition: background-color 0.15s ease, transform 0.12s ease;
+  transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: #ffb955;
   }
 
-  &:active {
+  &:active:not(:disabled) {
     transform: scale(0.985);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
   }
 
   @media (min-width: 640px) {

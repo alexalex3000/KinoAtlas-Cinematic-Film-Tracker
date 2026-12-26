@@ -47,7 +47,7 @@ export function SignUpForm() {
     const router = useRouter();
     const [passwordStrong, setPasswordStrong] = useState<number>(0);
 
-    const {control, setError, register, formState: {errors}, handleSubmit, watch} = useForm<RegisterType>({
+    const {control, setError, register, formState: {errors}, handleSubmit} = useForm<RegisterType>({
         defaultValues: {
             name: "",
             surname: "",
@@ -184,10 +184,6 @@ export function SignUpForm() {
         if (state.error?.server) {
             setError("root.server", { type: "server", message: state.error.server });
         }
-
-        if (state.error?.server) {
-            setError("root.server", { type: "server", message: state.error.server });
-        }
     }, [state, router, setError]);
 
     return (
@@ -286,7 +282,7 @@ export function SignUpForm() {
                     />
                 </div>
 
-                <SelectCountry control={control}/>
+                <SelectCountry name="country" control={control} />
 
                 <div className={styles.field}>
                     <div className={styles.labelRow}>

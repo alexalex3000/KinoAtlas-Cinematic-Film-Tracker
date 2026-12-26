@@ -186,6 +186,15 @@
   }
 }
 
+.input.inputLowest {
+  background-color: var(--color-surface-container-lowest);
+
+  &:focus {
+    background-color: var(--color-surface-container);
+    border-color: var(--color-primary-container);
+  }
+}
+
 .inputError {
   border-color: rgba(255, 107, 107, 0.72);
   background-color: rgba(255, 107, 107, 0.05);
@@ -446,7 +455,20 @@
   }
 }
 
-.countryButtonOpen {
+.countryButton.countryButtonLowest {
+  background-color: var(--color-surface-container-lowest);
+
+  &:hover {
+    background-color: var(--color-surface-container);
+  }
+
+  &:focus-visible {
+    background-color: var(--color-surface-container);
+    border-color: var(--color-primary-container);
+  }
+}
+
+.countryButton.countryButtonOpen {
   background-color: var(--color-surface-container);
   border-color: var(--color-primary-container);
 }
