@@ -312,7 +312,7 @@ class AuthService {
             .where(eq(userVerificationCodeSchema.userId, id));
 
         if (!currentCode) {
-            throw new HttpError(400, "Verification code not found");
+            throw new HttpError(400, "Check your verification code");
         }
 
         if (currentCode.expiresAt.getTime() < Date.now()) {

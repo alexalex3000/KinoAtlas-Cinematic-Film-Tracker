@@ -4,6 +4,8 @@ import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Mail, X } from "lucide-react";
 import styles from "./VerifyEmailModal.module.scss";
+import {verifyApi} from "@/features/verify-email/api/verify.api";
+import {getApiErrorMessage} from "@/shared/api/api-response";
 
 interface Props {
     email: string;
@@ -17,6 +19,8 @@ export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
     const localPath = `timer_end_${email}`
 
     const [code, setCode] = useState("");
+    const [error, setError] = useState<string | null>(null);
+    const [isShaking, setIsShaking] = useState(false);
     const [numOfResend, setNumOfResend] = useState<number>(0);
     const [isFocused, setIsFocused] = useState(false);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -67,17 +71,32 @@ export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
     const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
         const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, CODE_LENGTH);
         setCode(digitsOnly);
+        if (error) setError(null);
     };
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         e.stopPropagation();
+
+        const result = await verifyApi.checkCode(code)
+
+        if(result.success){
+            onClose()
+            return
+        }
+
+        if (!result.success) {
+            setError(getApiErrorMessage(result.error, "Invalid verification code"));
+            setIsShaking(true);
+            return;
+        }
     };
 
     const handleResend = () => {
         localStorage.setItem(localPath, String(Date.now() + 60 * 1000));
         setNumOfResend(prev => prev + 1)
         setSecondsLeft(60)
+        verifyApi.sendCode()
     };
 
     const activeIndex = Math.min(code.length, CODE_LENGTH - 1);
@@ -138,7 +157,13 @@ export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
                             className={styles.hiddenInput}
                         />
 
-                        <div className={styles.otpGroup} aria-hidden="true">
+                        <div
+                            className={`${styles.otpGroup} ${
+                                isShaking ? styles.otpGroupShake : ""
+                            }`}
+                            onAnimationEnd={() => setIsShaking(false)}
+                            aria-hidden="true"
+                        >
                             {Array.from({ length: CODE_LENGTH }).map((_, index) => {
                                 const digit = code[index] ?? "";
                                 const isActive = isFocused && index === activeIndex;
@@ -149,7 +174,9 @@ export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
                                         key={index}
                                         className={`${styles.otpCell} ${
                                             isFilled ? styles.otpCellFilled : ""
-                                        } ${isActive ? styles.otpCellActive : ""}`}
+                                        } ${isActive ? styles.otpCellActive : ""} ${
+                                            error ? styles.otpCellError : ""
+                                        }`}
                                     >
                                         {digit ? (
                                             <span>{digit}</span>
@@ -161,6 +188,12 @@ export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
                             })}
                         </div>
                     </div>
+
+                    {error && (
+                        <p role="alert" className={styles.errorText}>
+                            {error}
+                        </p>
+                    )}
 
                     <button
                         type="submit"

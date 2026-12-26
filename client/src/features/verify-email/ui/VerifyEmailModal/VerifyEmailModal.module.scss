@@ -136,7 +136,7 @@
 }
 
 .otpGroupShake {
-  animation: shake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  animation: shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .otpCell {
@@ -297,12 +297,19 @@
   100% {
     transform: translateX(0);
   }
-  20%,
-  60% {
-    transform: translateX(-5px);
+  15% {
+    transform: translateX(-6px);
   }
-  40%,
-  80% {
-    transform: translateX(5px);
+  30% {
+    transform: translateX(6px);
+  }
+  45% {
+    transform: translateX(-4px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
   }
 }

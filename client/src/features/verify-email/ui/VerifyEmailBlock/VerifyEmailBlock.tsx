@@ -10,9 +10,17 @@ import {verifyApi} from "@/features/verify-email/api/verify.api";
 export default function VerifyEmailBlock({email, isVerifed}: {email: string, isVerifed: boolean}){
     const [isOpen, setIsOpen] = useState<boolean>(false)
 
-    const handleClick = () => {
-        setIsOpen(true)
-    }
+    const handleClick = async () => {
+        const localPath = `timer_end_${email}`;
+        const endOfTimer = Number(localStorage.getItem(localPath) || 0);
+
+        if (endOfTimer <= Date.now()) {
+            localStorage.setItem(localPath, String(Date.now() + 60 * 1000));
+            await verifyApi.sendCode();
+        }
+
+        setIsOpen(true);
+    };
 
     const handleClose = useCallback(() => {setIsOpen(false)}, [])
 
