@@ -1,4 +1,5 @@
 import {clientFetch} from "@/shared/api/client-fetch";
+import {AuthUser} from "@/entities/user/model/types";
 
 export const verifyApi = {
     async sendCode(){
@@ -8,7 +9,7 @@ export const verifyApi = {
     },
 
     async checkCode(code: string){
-        return clientFetch<{message: string}>("/auth/email/check", {
+        return clientFetch<{user: AuthUser}>("/auth/email/check", {
             method: "POST",
             body: JSON.stringify({code})
         })

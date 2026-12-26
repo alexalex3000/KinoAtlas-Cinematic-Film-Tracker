@@ -1,10 +1,9 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Mail, X } from "lucide-react";
 import styles from "./VerifyEmailModal.module.scss";
-import {verifyApi} from "@/features/verify-email/api/verify.api";
-import {createPortal} from "react-dom";
 
 interface Props {
     email: string;
@@ -13,38 +12,55 @@ interface Props {
 }
 
 const CODE_LENGTH = 6;
-const RESEND_COOLDOWN_SECONDS = 60;
 
 export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
+    const localPath = `timer_end_${email}`
+
     const [code, setCode] = useState("");
+    const [numOfResend, setNumOfResend] = useState<number>(0);
     const [isFocused, setIsFocused] = useState(false);
-    const [secondsLeft, setSecondsLeft] = useState(RESEND_COOLDOWN_SECONDS);
     const inputRef = useRef<HTMLInputElement>(null);
+    const [secondsLeft, setSecondsLeft] = useState(() => {
+        const endOfTimer = Number(localStorage.getItem(localPath) || 0);
+        return Math.max(0, Math.ceil((endOfTimer - Date.now()) / 1000));
+    })
+
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const interval = setInterval(() => {
+            const endOfTimer = Number(localStorage.getItem(localPath) || 0);
+            const left = Math.max(0, Math.ceil((endOfTimer - Date.now()) / 1000));
+
+            if (left <= 0) {
+                clearInterval(interval);
+                localStorage.removeItem(localPath);
+                setSecondsLeft(0);
+                return;
+            }
+
+            setSecondsLeft(left);
+        }, 1000);
+
+        return () => clearInterval(interval);
+    }, [isOpen, numOfResend, localPath]);
 
     useEffect(() => {
         if (!isOpen) return;
 
         setCode("");
-        setSecondsLeft(RESEND_COOLDOWN_SECONDS);
-        requestAnimationFrame(() => inputRef.current?.focus());
+        const frameId = requestAnimationFrame(() => inputRef.current?.focus());
 
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape") onClose();
         };
 
         document.addEventListener("keydown", handleKeyDown);
-        return () => document.removeEventListener("keydown", handleKeyDown);
+        return () => {
+            cancelAnimationFrame(frameId);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
     }, [isOpen, onClose]);
-
-    useEffect(() => {
-        if (!isOpen || secondsLeft <= 0) return;
-
-        const timer = setInterval(() => {
-            setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
-        }, 1000);
-
-        return () => clearInterval(timer);
-    }, [isOpen, secondsLeft]);
 
     if (!isOpen) return null;
 
@@ -53,20 +69,15 @@ export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
         setCode(digitsOnly);
     };
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (code.length !== CODE_LENGTH) return;
-
-        const result= await verifyApi.checkCode(code)
-
-        console.log(result)
+        e.stopPropagation();
     };
 
     const handleResend = () => {
-        if (secondsLeft > 0) return;
-        setSecondsLeft(RESEND_COOLDOWN_SECONDS);
-        setCode("");
-        inputRef.current?.focus();
+        localStorage.setItem(localPath, String(Date.now() + 60 * 1000));
+        setNumOfResend(prev => prev + 1)
+        setSecondsLeft(60)
     };
 
     const activeIndex = Math.min(code.length, CODE_LENGTH - 1);
@@ -151,9 +162,6 @@ export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
                         </div>
                     </div>
 
-                    {/* Блок ошибки — показывай по условию, когда появится error */}
-                    {/* <p className={styles.errorText}>Invalid verification code</p> */}
-
                     <button
                         type="submit"
                         disabled={code.length < CODE_LENGTH}
@@ -182,6 +190,5 @@ export function VerifyEmailModal({ email, isOpen, onClose }: Props) {
             </div>
         </div>,
         document.body
-    )
+    );
 }
-
