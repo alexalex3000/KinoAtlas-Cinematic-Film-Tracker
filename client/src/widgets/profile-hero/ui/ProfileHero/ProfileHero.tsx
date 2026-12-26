@@ -3,15 +3,21 @@
 import {Camera, Globe, LogOut} from "lucide-react";
 import styles from "./ProfileHero.module.scss";
 import {useUserStore} from "@/entities/user/model/user-store";
+import {logoutDrop} from "@/widgets/profile-hero/api/logout.action";
+import {clientFetch} from "@/shared/api/client-fetch";
+import {useRouter} from "next/navigation";
 
 export function ProfileHero() {
     const user = useUserStore(state => state.user);
     const stats = useUserStore(state => state.userStats);
+    const setUser = useUserStore(state => state.setUser)
+    const setUserStats = useUserStore(state => state.setUserStats)
+
+    const router = useRouter()
 
     if(!user || !stats){
         return null
     }
-
 
     const fullName = [user.name, user.surname].filter(Boolean).join(" ");
     const initials =
@@ -25,7 +31,19 @@ export function ProfileHero() {
         {label: "Collections", value: stats.collections},
     ];
 
-    const handleSignOut = () => {
+    const handleSignOut = async () => {
+        const result = await clientFetch<{ message: string }>("/auth/logout", {
+            method: "DELETE",
+        });
+
+        if (!result.success) {
+            console.error(result.error);
+            return;
+        }
+
+        setUser(null);
+        setUserStats(null);
+        router.replace("/login");
     };
 
     const handleEditAvatar = () => {
