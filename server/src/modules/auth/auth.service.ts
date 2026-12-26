@@ -9,6 +9,7 @@ import {HttpError} from "../../middleware/error.middleware";
 import crypto from "node:crypto";
 import {mailService} from "../../shared/mail/mail.service";
 import {SAFE_USER_COLUMNS} from "../user/user.service";
+import {User} from "../user/user.type";
 
 class AuthService {
     private readonly pepper = Buffer.from(process.env.PASSWORD_PEPPER || "", "utf-8");
@@ -143,7 +144,6 @@ class AuthService {
                 .where(eq(userSchema.email, profile.email));
 
             if (userByEmail) {
-                // Do not auto-link OAuth to an unverified password-registered account (pre-hijacking protection)
                 if (userByEmail.passwordHash) {
                     throw new HttpError(409, "Account with this email already exists. Please sign in with your password.");
                 }
@@ -356,6 +356,47 @@ class AuthService {
 
         return updatedUser;
     }
+
+    async checkPassword(id: string, password: string){
+        const [user] = await db
+            .select({
+                passwordHash: userSchema.passwordHash
+            })
+            .from(userSchema)
+            .where(eq(userSchema.id, id));
+
+        if (!user || !user.passwordHash) {
+            throw new HttpError(401, "Something went wrong");
+        }
+
+        const passwordVerified = await argon2.verify(user.passwordHash, password, {
+            secret: this.pepper,
+        });
+
+        if (!passwordVerified) {
+            throw new HttpError(400, "Current password is incorrect");
+        }
+
+        return {success: true}
+    }
+
+    async changePassword(id: string, password: string){
+        const passwordHash = await argon2.hash(password, {
+            type: argon2.argon2id,
+            secret: this.pepper,
+        });
+
+        const [updatedUser] = await db
+            .update(userSchema)
+            .set({
+                passwordHash
+            })
+            .where(eq(userSchema.id, id))
+            .returning(SAFE_USER_COLUMNS)
+
+        return updatedUser ?? null
+    }
+
 }
 
 export const authServiceExample = new AuthService();

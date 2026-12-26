@@ -3,7 +3,6 @@
 import {Camera, Globe, LogOut} from "lucide-react";
 import styles from "./ProfileHero.module.scss";
 import {useUserStore} from "@/entities/user/model/user-store";
-import {logoutDrop} from "@/widgets/profile-hero/api/logout.action";
 import {clientFetch} from "@/shared/api/client-fetch";
 import {useRouter} from "next/navigation";
 

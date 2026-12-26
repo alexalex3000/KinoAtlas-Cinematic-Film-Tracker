@@ -1,6 +1,6 @@
 import {Router} from "express";
 import {validateMiddleware} from "../../middleware/validate.middleware";
-import {codeValidate, loginValidate, registerValidate} from "./auth.type";
+import {changePasswordValidate, codeValidate, loginValidate, registerValidate} from "./auth.type";
 import {authControllerExample} from "./auth.controller";
 import {authMiddleware} from "../../middleware/auth.middleware";
 
@@ -19,6 +19,14 @@ authRoute
         validateMiddleware({body: registerValidate}),
         authControllerExample.register
     );
+
+authRoute
+    .route("/password")
+    .patch(
+        authMiddleware,
+        validateMiddleware({body: changePasswordValidate}),
+        authControllerExample.changePassword
+    )
 
 authRoute
     .route("/refresh")

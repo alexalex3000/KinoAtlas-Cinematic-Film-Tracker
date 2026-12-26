@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import {NextFunction, Request, Response} from "express";
-import {LoginType, RegisterType} from "./auth.type";
+import {ChangePasswordType, LoginType, RegisterType} from "./auth.type";
 import {authServiceExample} from "./auth.service";
 import {AuthorizedRequest} from "../../middleware/auth.middleware";
 import {
@@ -233,6 +233,25 @@ class AuthController {
                 data: {
                     user,
                 },
+            });
+        } catch (e) {
+            next(e);
+        }
+    }
+
+    async changePassword(req: AuthorizedRequest<{}, {}, ChangePasswordType>, res: Response, next: NextFunction) {
+        try {
+            const userId = req.user!.id;
+            const { currentPassword, newPassword } = req.body;
+
+            await authServiceExample.checkPassword(userId, currentPassword);
+            const result = await authServiceExample.changePassword(userId, newPassword);
+
+            return res.status(200).json({
+                success: true,
+                data: {
+                    user: result
+                }
             });
         } catch (e) {
             next(e);

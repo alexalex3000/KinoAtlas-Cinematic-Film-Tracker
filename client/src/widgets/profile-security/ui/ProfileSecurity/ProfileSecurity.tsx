@@ -1,69 +1,109 @@
 "use client";
 
-import { FormEvent, useState } from "react";
-import { Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-react";
+import {startTransition, useActionState, useEffect, useState} from "react";
+import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 import styles from "./ProfileSecurity.module.scss";
-
-const PASSWORD_STRENGTH_LEVELS = [
-    { label: "None", hint: "(enter a password)", modifier: "strengthNone" },
-    { label: "Weak", hint: "(too weak)", modifier: "strengthWeak" },
-    { label: "Fair", hint: "(add numbers or symbols)", modifier: "strengthFair" },
-    { label: "Strong", hint: "(8+ chars, mixed)", modifier: "strengthStrong" },
-    { label: "Very Strong", hint: "(excellent security)", modifier: "strengthVeryStrong" },
-] as const;
-
-function evaluatePasswordStrength(password: string): number {
-    if (!password) return 0;
-    if (password.length < 8) return 1;
-
-    let score = 1;
-    const hasLower = /[a-z]/.test(password);
-    const hasUpper = /[A-Z]/.test(password);
-    const hasDigit = /\d/.test(password);
-    const hasSpecial = /[^A-Za-z0-9]/.test(password);
-
-    if (hasLower && hasUpper) score += 1;
-    if (hasDigit) score += 1;
-    if (hasSpecial) score += 1;
-
-    if (
-        password.length >= 12 &&
-        score < 4 &&
-        (hasLower || hasUpper) &&
-        (hasDigit || hasSpecial)
-    ) {
-        score += 1;
-    }
-
-    return Math.min(4, score);
-}
+import Input from "@/shared/ui/input/Input";
+import {
+    evaluatePasswordStrength,
+    PasswordStrength,
+} from "@/shared/ui/password-strength/PasswordStrength";
+import {useForm} from "react-hook-form";
+import {ChangePassword, changePasswordValidate, StateType} from "@/widgets/profile-security/model/types";
+import {zodResolver} from "@hookform/resolvers/zod";
+import {changePasswordDrop} from "@/widgets/profile-security/api/changePassword.action";
 
 export function ProfileSecurity() {
     const hasPassword = true;
+    const [passwordStrong, setPasswordStrong] = useState<number>(0);
 
-    const [currentPassword, setCurrentPassword] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const [confirmError, setConfirmError] = useState<string | null>(null);
+    const changePassword = (value: string) => {
+        setPasswordStrong(evaluatePasswordStrength(value));
+    };
 
-    const [showCurrent, setShowCurrent] = useState(false);
-    const [showNew, setShowNew] = useState(false);
-    const [showConfirm, setShowConfirm] = useState(false);
+    const {reset, setError, register, formState: {errors}, handleSubmit} = useForm<ChangePassword>({
+        defaultValues: {
+            initialPassword: "",
+            password: "",
+            confirmPassword: ""
+        },
+        mode: "onSubmit",
+        shouldFocusError: true,
+        reValidateMode: "onChange",
+        resolver: zodResolver(changePasswordValidate)
+    })
 
-    const strength = evaluatePasswordStrength(newPassword);
-    const strengthLevel =
-        PASSWORD_STRENGTH_LEVELS[Math.min(4, Math.max(0, strength))];
+    const [state, formAction, isPending] = useActionState<StateType, FormData>(async (previousState, formData) => {
+        const initialPassword = (formData.get("initialPassword") as string) || "";
+        const password = (formData.get("password") as string) || "";
+        const confirmPassword = (formData.get("confirmPassword") as string) || "";
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+        const result = await changePasswordDrop({
+            initialPassword,
+            password,
+            confirmPassword,
+        });
 
-        if (newPassword !== confirmPassword) {
-            setConfirmError("Passwords do not match");
-            return;
+        if (result?.serverError) {
+            return {
+                success: false,
+                error: {
+                    server:
+                        typeof result.serverError === "string"
+                            ? result.serverError
+                            : "Failed to update password. Please try again.",
+                },
+            };
         }
 
-        setConfirmError(null);
-    };
+        if (result?.validationErrors) {
+            return {
+                success: false,
+                error: {
+                    password: result.validationErrors.password?._errors?.[0],
+                    initialPassword: result.validationErrors.initialPassword?._errors?.[0],
+                    confirmPassword: result.validationErrors.confirmPassword?._errors?.[0],
+                },
+            };
+        }
+
+        reset()
+        setPasswordStrong(0)
+        return {
+            success: true,
+        };
+    }, {success: false});
+
+    const handleChangePassword = (data: ChangePassword) => {
+        const formData = new FormData()
+
+        Object.entries(data).forEach(([key, value]) => {
+            if (value === undefined || value === null) return;
+            formData.append(key, String(value));
+        });
+
+        startTransition(() => {
+            formAction(formData)
+        })
+    }
+
+    useEffect(() => {
+        if (state.error?.password) {
+            setError("password", { type: "manual", message: state.error.password });
+        }
+
+        if (state.error?.initialPassword) {
+            setError("initialPassword", { type: "manual", message: state.error.initialPassword });
+        }
+
+        if (state.error?.confirmPassword) {
+            setError("confirmPassword", { type: "manual", message: state.error.confirmPassword });
+        }
+
+        if (state.error?.server) {
+            setError("root.server", { type: "server", message: state.error.server });
+        }
+    }, [state])
 
     return (
         <section id="security" className={styles.card}>
@@ -75,34 +115,33 @@ export function ProfileSecurity() {
                 </p>
             </div>
 
-            <form onSubmit={handleSubmit} className={styles.form}>
+            <form noValidate className={styles.form} onSubmit={handleSubmit(handleChangePassword)}>
+                {errors.root?.server?.message && (
+                    <div role="alert" className={styles.serverError}>
+                        {errors.root.server.message}
+                    </div>
+                )}
+
                 {hasPassword && (
                     <div className={styles.field}>
                         <label htmlFor="security-current-password" className={styles.label}>
                             Current Password
                         </label>
-                        <div className={styles.inputWrap}>
-                            <Lock size={17} strokeWidth={1.7} className={styles.inputIcon} />
-                            <input
-                                id="security-current-password"
-                                name="currentPassword"
-                                type={showCurrent ? "text" : "password"}
-                                value={currentPassword}
-                                onChange={(e) => setCurrentPassword(e.target.value)}
-                                autoComplete="current-password"
-                                placeholder="••••••••••••"
-                                className={`${styles.input} ${styles.inputPassword}`}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowCurrent((prev) => !prev)}
-                                onMouseDown={(e) => e.preventDefault()}
-                                aria-label={showCurrent ? "Hide password" : "Show password"}
-                                className={styles.toggleBtn}
-                            >
-                                {showCurrent ? <Eye size={16} /> : <EyeOff size={16} />}
-                            </button>
-                        </div>
+                        <Input
+                            id="security-current-password"
+                            type="password"
+                            variant="lowest"
+                            autoComplete="current-password"
+                            error={errors.initialPassword?.message}
+                            before={
+                                <Lock
+                                    size={17}
+                                    strokeWidth={1.7}
+                                    className={styles.inputIcon}
+                                />
+                            }
+                            {...register("initialPassword")}
+                        />
                     </div>
                 )}
 
@@ -111,129 +150,52 @@ export function ProfileSecurity() {
                         <label htmlFor="security-new-password" className={styles.label}>
                             New Password
                         </label>
-                        <div className={styles.inputWrap}>
-                            <KeyRound
-                                size={17}
-                                strokeWidth={1.7}
-                                className={styles.inputIcon}
-                            />
-                            <input
-                                id="security-new-password"
-                                name="newPassword"
-                                type={showNew ? "text" : "password"}
-                                value={newPassword}
-                                onChange={(e) => {
-                                    setNewPassword(e.target.value);
-                                    if (confirmError) setConfirmError(null);
-                                }}
-                                minLength={8}
-                                maxLength={72}
-                                required
-                                autoComplete="new-password"
-                                placeholder="Minimum 8 characters"
-                                className={`${styles.input} ${styles.inputPassword}`}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowNew((prev) => !prev)}
-                                onMouseDown={(e) => e.preventDefault()}
-                                aria-label={showNew ? "Hide password" : "Show password"}
-                                className={styles.toggleBtn}
-                            >
-                                {showNew ? <Eye size={16} /> : <EyeOff size={16} />}
-                            </button>
-                        </div>
+                        <Input
+                            id="security-new-password"
+                            type="password"
+                            variant="lowest"
+                            autoComplete="new-password"
+                            error={errors.password?.message}
+                            before={
+                                <KeyRound
+                                    size={17}
+                                    strokeWidth={1.7}
+                                    className={styles.inputIcon}
+                                />
+                            }
+                            {...register("password", {
+                                onChange: (e) => changePassword(e.target.value)
+                            })}
+                        />
 
-                        <div
-                            className={`${styles.strength} ${styles[strengthLevel.modifier]}`}
-                        >
-                            <div className={styles.strengthBars} aria-hidden="true">
-                <span
-                    className={`${styles.segment} ${
-                        strength > 0 ? styles.segmentActive : ""
-                    }`}
-                />
-                                <span
-                                    className={`${styles.segment} ${
-                                        strength > 1 ? styles.segmentActive : ""
-                                    }`}
-                                />
-                                <span
-                                    className={`${styles.segment} ${
-                                        strength > 2 ? styles.segmentActive : ""
-                                    }`}
-                                />
-                                <span
-                                    className={`${styles.segment} ${
-                                        strength > 3 ? styles.segmentActive : ""
-                                    }`}
-                                />
-                            </div>
-
-                            <div className={styles.strengthMeta}>
-                <span>
-                  Strength:{" "}
-                    <strong className={styles.strengthLabel}>
-                    {strengthLevel.label}
-                  </strong>{" "}
-                    {strengthLevel.hint}
-                </span>
-                                <span className={styles.strengthPercent}>
-                  {strength * 25}%
-                </span>
-                            </div>
-                        </div>
+                        <PasswordStrength strength={passwordStrong} />
                     </div>
 
                     <div className={styles.field}>
                         <label htmlFor="security-confirm-password" className={styles.label}>
                             Confirm Password
                         </label>
-                        <div className={styles.inputWrap}>
-                            <ShieldCheck
-                                size={17}
-                                strokeWidth={1.7}
-                                className={styles.inputIcon}
-                            />
-                            <input
-                                id="security-confirm-password"
-                                name="confirmPassword"
-                                type={showConfirm ? "text" : "password"}
-                                value={confirmPassword}
-                                onChange={(e) => {
-                                    setConfirmPassword(e.target.value);
-                                    if (confirmError) setConfirmError(null);
-                                }}
-                                required
-                                autoComplete="new-password"
-                                aria-invalid={Boolean(confirmError)}
-                                placeholder="Re-enter new password"
-                                className={`${styles.input} ${styles.inputPassword} ${
-                                    confirmError ? styles.inputError : ""
-                                }`}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowConfirm((prev) => !prev)}
-                                onMouseDown={(e) => e.preventDefault()}
-                                aria-label={showConfirm ? "Hide password" : "Show password"}
-                                className={styles.toggleBtn}
-                            >
-                                {showConfirm ? <Eye size={16} /> : <EyeOff size={16} />}
-                            </button>
-                        </div>
-
-                        {confirmError && (
-                            <p role="alert" className={styles.errorText}>
-                                {confirmError}
-                            </p>
-                        )}
+                        <Input
+                            id="security-confirm-password"
+                            type="password"
+                            variant="lowest"
+                            autoComplete="new-password"
+                            error={errors.confirmPassword?.message}
+                            before={
+                                <ShieldCheck
+                                    size={17}
+                                    strokeWidth={1.7}
+                                    className={styles.inputIcon}
+                                />
+                            }
+                            {...register("confirmPassword")}
+                        />
                     </div>
                 </div>
 
                 <div className={styles.footer}>
-                    <button type="submit" className={styles.submitBtn}>
-                        Update Password
+                    <button type="submit" disabled={isPending} className={styles.submitBtn}>
+                        {isPending ? "Updating..." : "Update Password"}
                     </button>
                 </div>
             </form>

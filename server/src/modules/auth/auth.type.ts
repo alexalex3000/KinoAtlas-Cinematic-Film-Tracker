@@ -50,3 +50,10 @@ export interface TokenPayload{
 export const codeValidate = z.object({
     code: z.string().length(6)
 })
+
+export const changePasswordValidate = z.object({
+    currentPassword: loginValidate.shape.password,
+    newPassword: registerValidate.shape.password,
+});
+
+export type ChangePasswordType = z.infer<typeof changePasswordValidate>;
