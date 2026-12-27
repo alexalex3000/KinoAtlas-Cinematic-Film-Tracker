@@ -35,7 +35,7 @@ export default function HeaderActions(){
                 <SlidersHorizontal size={20}/>
             </button>
 
-            <Link href="/login" aria-label="Profile" className={styles.avatar}>
+            <Link href="/profile" aria-label="Profile" className={styles.avatar}>
                 <User size={16}/>
             </Link>
         </div>

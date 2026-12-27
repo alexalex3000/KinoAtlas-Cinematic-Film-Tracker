@@ -12,8 +12,6 @@ export function ProfileHero() {
     const setUser = useUserStore(state => state.setUser)
     const setUserStats = useUserStore(state => state.setUserStats)
 
-    const router = useRouter()
-
     if(!user || !stats){
         return null
     }
@@ -42,7 +40,7 @@ export function ProfileHero() {
 
         setUser(null);
         setUserStats(null);
-        router.replace("/login");
+        window.location.replace("/login")
     };
 
     const handleEditAvatar = () => {

@@ -44,7 +44,6 @@ authRoute
 authRoute
     .route("/logout")
     .delete(
-        authMiddleware,
         authControllerExample.logout
     );
 

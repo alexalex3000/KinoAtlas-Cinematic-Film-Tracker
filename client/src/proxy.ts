@@ -67,6 +67,7 @@ export async function proxy(request: NextRequest) {
 
     const redirectToLogin = () => {
         const redirectResponse = NextResponse.redirect(new URL('/login', request.url));
+
         redirectResponse.cookies.set('accessToken', '', { path: '/', maxAge: 0 });
         redirectResponse.cookies.set('refreshToken', '', { path: '/', maxAge: 0 });
         return redirectResponse;
@@ -134,5 +135,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ['/films/:path*', '/profile', '/profile/:path*', '/login', '/signup']
+    matcher: ['/profile', '/profile/:path*', '/login', '/signup']
 };

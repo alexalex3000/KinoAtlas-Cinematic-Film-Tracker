@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Link2, Shield, User } from "lucide-react";
+import { AlertTriangle, Shield, User } from "lucide-react";
 import styles from "./ProfileNav.module.scss";
 
 export type ProfileSectionId =
@@ -19,7 +19,6 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
     { id: "profile", label: "Profile", icon: User },
-    { id: "connected-accounts", label: "Connected Accounts", icon: Link2 },
     { id: "security", label: "Security", icon: Shield },
     { id: "danger-zone", label: "Danger Zone", icon: AlertTriangle, danger: true },
 ];

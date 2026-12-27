@@ -3,9 +3,14 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import styles from "./DangerZone.module.scss";
+import {clientFetch} from "@/shared/api/client-fetch";
+import {useUserStore} from "@/entities/user/model/user-store";
 
 export function DangerZone() {
     const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+
+    const setUser = useUserStore(state => state.setUser)
+    const setUserStats = useUserStore(state => state.setUserStats)
 
     useEffect(() => {
         if (!isConfirmOpen) return;
@@ -20,8 +25,21 @@ export function DangerZone() {
         return () => document.removeEventListener("keydown", handleKeyDown);
     }, [isConfirmOpen]);
 
-    const handleConfirmDelete = () => {
+    const handleConfirmDelete = async () => {
         setIsConfirmOpen(false);
+
+        const result = await clientFetch<{ message: string }>("/auth/delete", {
+            method: "DELETE",
+        });
+
+        if (!result.success) {
+            console.error(result.error);
+            return;
+        }
+
+        setUser(null);
+        setUserStats(null);
+        window.location.replace("/login")
     };
 
     return (

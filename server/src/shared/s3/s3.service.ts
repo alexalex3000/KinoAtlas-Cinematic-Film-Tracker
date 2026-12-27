@@ -1,5 +1,8 @@
 import {
+    CreateBucketCommand,
     DeleteObjectCommand,
+    HeadBucketCommand,
+    PutBucketPolicyCommand,
     PutObjectCommand,
     S3Client,
 } from "@aws-sdk/client-s3";
@@ -14,6 +17,7 @@ interface UploadableFile {
 
 class S3Service {
     private client: S3Client | null = null;
+    private bucketReadyPromise: Promise<void> | null = null;
 
     private getConfig() {
         const endpoint = process.env.S3_ENDPOINT || "http://localhost:9000";
@@ -46,7 +50,55 @@ class S3Service {
         return this.client;
     }
 
+    async ensureBucket(): Promise<void> {
+        if (!this.bucketReadyPromise) {
+            this.bucketReadyPromise = (async () => {
+                const { bucket } = this.getConfig();
+                const client = this.getClient();
+
+                try {
+                    await client.send(new HeadBucketCommand({ Bucket: bucket }));
+                } catch (err: unknown) {
+                    const statusCode = (err as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+                    const errName = (err as { name?: string })?.name;
+
+                    if (statusCode === 404 || errName === "NotFound" || errName === "NoSuchBucket") {
+                        await client.send(new CreateBucketCommand({ Bucket: bucket }));
+                    } else {
+                        throw err;
+                    }
+                }
+
+                const publicReadPolicy = {
+                    Version: "2012-10-17",
+                    Statement: [
+                        {
+                            Effect: "Allow",
+                            Principal: { AWS: ["*"] },
+                            Action: ["s3:GetObject"],
+                            Resource: [`arn:aws:s3:::${bucket}/*`],
+                        },
+                    ],
+                };
+
+                await client.send(
+                    new PutBucketPolicyCommand({
+                        Bucket: bucket,
+                        Policy: JSON.stringify(publicReadPolicy),
+                    })
+                );
+            })().catch((err) => {
+                this.bucketReadyPromise = null;
+                throw err;
+            });
+        }
+
+        return this.bucketReadyPromise;
+    }
+
     async uploadFile(file: UploadableFile, folder: string): Promise<string> {
+        await this.ensureBucket();
+
         const { bucket, publicUrl } = this.getConfig();
         const ext = path.extname(file.originalname).toLowerCase() || ".jpg";
         const key = `${folder}/${crypto.randomUUID()}${ext}`;
