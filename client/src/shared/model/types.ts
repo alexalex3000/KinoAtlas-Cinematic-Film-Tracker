@@ -5,13 +5,15 @@ export type ApiResponse<T> = {
     error: {
         message: string
     },
-    success: false
+    success: false,
+    status?: number
 } | {
     error: {
         field: string,
         message: string
     }[],
-    success: false
+    success: false,
+    status?: number
 }
 
 export class ApiError extends Error {

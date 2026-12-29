@@ -12,8 +12,18 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
         userApi.getMyStats(),
     ]);
 
-    if (!userData?.success || !userStatsData?.success) {
+    if ((!userData?.success && (userData?.status === 401 || userData?.status === 403)) || (!userStatsData?.success && (userStatsData?.status === 401 || userStatsData?.status === 403))) {
         redirect("/login?logout=1");
+    }
+
+    if(!userData?.success || !userStatsData?.success){
+
+        //TODO сделать страничку с ошибкой сервера
+        return (
+            <div>
+                SERVER ERROR
+            </div>
+        )
     }
 
     return (

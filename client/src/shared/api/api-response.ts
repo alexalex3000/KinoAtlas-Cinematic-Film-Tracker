@@ -11,10 +11,11 @@ export function getApiErrorMessage(
     return error?.message || fallback;
 }
 
-export function makeErrorResponse<T>(message: string): ApiResponse<T> {
+export function makeErrorResponse<T>(message: string, status: number): ApiResponse<T> {
     return {
         success: false,
         error: { message },
+        status
     };
 }
 
@@ -32,7 +33,10 @@ export async function parseApiResponse<T>(response: Response): Promise<ApiRespon
 
     if (!response.ok) {
         if (result && result.success === false && result.error) {
-            return result as ApiResponse<T>;
+            return {
+                ...result,
+                status: response.status
+            } as ApiResponse<T>;
         }
 
         const fallbackMessage =
@@ -42,7 +46,7 @@ export async function parseApiResponse<T>(response: Response): Promise<ApiRespon
                 ? 'Unauthorized'
                 : `Request failed with status ${response.status}`);
 
-        return makeErrorResponse<T>(fallbackMessage);
+        return makeErrorResponse<T>(fallbackMessage, response.status);
     }
 
     if (result && result.success === true) {

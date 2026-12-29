@@ -38,7 +38,7 @@ export async function serverFetch<T>(
         });
     } catch (error) {
         console.error(`[serverFetch] Network error on ${url}:`, error);
-        return makeErrorResponse<T>('Server is not available');
+        return makeErrorResponse<T>('Server is not available', 500);
     }
 
     const setCookieHeaders = response.headers.getSetCookie?.() ?? [];

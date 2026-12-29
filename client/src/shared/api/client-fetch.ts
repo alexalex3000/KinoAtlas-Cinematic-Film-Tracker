@@ -51,7 +51,7 @@ export async function clientFetch<T>(
 
     let response = await doFetch();
     if (!response) {
-        return makeErrorResponse<T>('Server is not available');
+        return makeErrorResponse<T>('Server is not available', 500);
     }
 
     const pathOnly = cleanEndpoint.split('?')[0];
@@ -60,7 +60,7 @@ export async function clientFetch<T>(
         if (refreshed) {
             const retryResponse = await doFetch();
             if (!retryResponse) {
-                return makeErrorResponse<T>('Server is not available');
+                return makeErrorResponse<T>('Server is not available', 500);
             }
             response = retryResponse;
         }
