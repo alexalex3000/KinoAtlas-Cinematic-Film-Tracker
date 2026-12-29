@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import QueryProvider from "@/shared/providers/QueryProvider";
 
 const inter = Inter({
     subsets: ["latin", "cyrillic"],
@@ -26,7 +27,11 @@ export default function RootLayout({
 }>) {
     return (
         <html lang="ru" className={inter.variable}>
-        <body>{children}</body>
+            <body>
+                <QueryProvider>
+                    {children}
+                </QueryProvider>
+            </body>
         </html>
     );
 }
