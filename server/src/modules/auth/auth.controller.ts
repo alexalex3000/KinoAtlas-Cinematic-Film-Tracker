@@ -147,7 +147,9 @@ class AuthController {
 
             return res.status(200).json({
                 success: true,
-                user: result.user,
+                data: {
+                    user: result.user
+                },
             });
         } catch (e) {
             res.clearCookie("accessToken", {path: "/"});
