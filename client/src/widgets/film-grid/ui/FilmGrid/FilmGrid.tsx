@@ -3,7 +3,7 @@ import styles from "./FilmGrid.module.scss";
 import FilmGridLayout from "@/entities/film/ui/FilmGridLayout/FilmGridLayout";
 import {MOCK_FILMS} from "@/entities/film/model/constants";
 
-export function FilmGrid() {
+export async function FilmGrid() {
     return (
         <section className={styles.section}>
             <div className={styles.header}>
