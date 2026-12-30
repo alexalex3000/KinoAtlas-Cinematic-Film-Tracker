@@ -196,7 +196,9 @@ class AuthService {
         };
     }
 
-    async refresh(oldRefreshToken: string) {
+    private queryToRefresh = new Map<string, ReturnType<AuthService["doRefresh"]>>()
+
+    private async doRefresh(oldRefreshToken: string){
         if (!oldRefreshToken) {
             throw new Error("Something went wrong");
         }
@@ -232,6 +234,26 @@ class AuthService {
             user: safeUser,
             tokens,
         };
+    }
+
+    async refresh(oldRefreshToken: string) {
+        const existing = this.queryToRefresh.get(oldRefreshToken);
+        if (existing) {
+            return existing;
+        }
+
+        const promise = this.doRefresh(oldRefreshToken);
+        this.queryToRefresh.set(oldRefreshToken, promise);
+
+        promise
+            .then(() => {
+                setTimeout(() => this.queryToRefresh.delete(oldRefreshToken), 3000);
+            })
+            .catch(() => {
+                this.queryToRefresh.delete(oldRefreshToken);
+            });
+
+        return promise;
     }
 
     async logout(refreshToken: string) {

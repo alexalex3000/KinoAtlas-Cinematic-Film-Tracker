@@ -152,9 +152,6 @@ class AuthController {
                 },
             });
         } catch (e) {
-            res.clearCookie("accessToken", {path: "/"});
-            res.clearCookie("refreshToken", {path: "/"});
-
             return res.status(401).json({
                 success: false,
                 error: {
