@@ -1,3 +1,5 @@
+"use client"
+
 import Link from "next/link";
 import { Star } from "lucide-react";
 import styles from "./FilmCard.module.scss";
@@ -10,6 +12,12 @@ interface Props {
 }
 
 export function FilmCard({ film }: Props) {
+    const formattedRating = Number(film.rating).toFixed(1);
+    const authorName = film.author
+        ? [film.author.name, film.author.surname].filter(Boolean).join(" ")
+        : "Unknown";
+    const releaseYear = film.date ? new Date(film.date).getFullYear() : "—";
+
     return (
         <article className={styles.card}>
             <div className={styles.posterWrap}>
@@ -24,17 +32,19 @@ export function FilmCard({ film }: Props) {
 
                 <div className={styles.ratingBadge}>
                     <Star size={12} fill="currentColor" className={styles.ratingStar} />
-                    <span>{film.rating.toFixed(1)}</span>
+                    <span>{formattedRating}</span>
                 </div>
 
-                <span className={styles.formatBadge}>{film.camera}</span>
+                {film.camera && (
+                    <span className={styles.formatBadge}>{film.camera}</span>
+                )}
 
                 <div className={styles.overlay}>
                     <div className={styles.overlayTop}>
                         <span className={styles.inspectLabel}>Active Inspect</span>
                         <span className={styles.overlayRating}>
               <Star size={11} fill="currentColor" />
-              <span>{film.rating.toFixed(1)}</span>
+              <span>{formattedRating}</span>
             </span>
                     </div>
 
@@ -44,12 +54,12 @@ export function FilmCard({ film }: Props) {
                 </div>
             </div>
 
-            <Link href={`/movies/${film.id}`} className={styles.info}>
+            <Link href={`/films/catalog/${film.id}`} className={styles.info}>
                 <h3 className={styles.title}>{film.title}</h3>
-                <p className={styles.director}>Dir. {film.author}</p>
+                <p className={styles.director}>Dir. {authorName}</p>
                 <div className={styles.metaRow}>
           <span>
-            {film.date.getFullYear()} · {film.duration}m
+            {releaseYear} · {film.duration}m
           </span>
                     <span className={styles.genre}>{film.genre}</span>
                 </div>

@@ -1,5 +1,6 @@
 import {db} from "../../db";
 import {filmSchema} from "./film.schema";
+import {asc} from "drizzle-orm";
 
 class FilmService{
     async getFilms(limit: number, pageNumber: number){
@@ -7,8 +8,9 @@ class FilmService{
             const films = await tx
                 .select()
                 .from(filmSchema)
-                .limit(limit)
+                .limit(limit + 1)
                 .offset(limit * pageNumber)
+                .orderBy(asc(filmSchema.id))
 
 
             const filmsId = films.map((film) => film.id)

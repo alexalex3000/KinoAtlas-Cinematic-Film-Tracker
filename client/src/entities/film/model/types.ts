@@ -423,16 +423,28 @@ export const countries: Country[] = [
     "Zimbabwe",
 ]
 
+export interface FilmAuthor {
+    id: string;
+    name: string;
+    surname: string;
+    avatar: string | null;
+    birthDate: string | null;
+    birthPlace: string | null;
+    bio: string | null;
+    professions: string[] | null;
+    rating: string;
+}
+
 export interface Film {
     id: string;
     title: string;
-    author: string;
-    date: Date;
+    author: FilmAuthor | null;
+    date: string | null;
     duration: number;
     postUrl: string;
-    rating: number;
-    actors: Actor[],
-    camera: FilmCamera;
+    rating: string;
+    actors?: Actor[];
+    camera: FilmCamera | null;
     genre: FilmGenre;
     country: Country;
 }

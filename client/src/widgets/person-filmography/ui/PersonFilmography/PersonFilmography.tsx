@@ -65,16 +65,18 @@ export function PersonFilmography({
                             />
                             <span className={styles.ratingBadge}>
                 <Star size={11} fill="currentColor" />
-                <span>{film.rating.toFixed(1)}</span>
+                <span>{Number(film.rating).toFixed(1)}</span>
               </span>
-                            <span className={styles.cameraBadge}>{film.camera}</span>
+                            {film.camera && (
+                                <span className={styles.cameraBadge}>{film.camera}</span>
+                            )}
                         </div>
 
                         <div className={styles.cardInfo}>
                             <span className={styles.cardTitle}>{film.title}</span>
                             <div className={styles.cardMetaRow}>
                                 <span>{film.genre}</span>
-                                <span>{film.date.getFullYear()}</span>
+                                <span>{film.date ? new Date(film.date).getFullYear() : "—"}</span>
                             </div>
                         </div>
                     </Link>

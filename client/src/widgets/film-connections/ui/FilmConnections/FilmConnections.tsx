@@ -18,33 +18,33 @@ const LINKED_FILMS: ConnectionFilm[] = [
     {
         id: "arrival",
         title: "Arrival",
-        date: new Date("2016-11-11"),
+        date: "2016-11-11T00:00:00.000Z",
         postUrl: POSTER_URL,
-        rating: 9.0,
+        rating: "9.0",
         genre: "Sci-Fi",
     },
     {
         id: "dune-part-two",
         title: "Dune: Part Two",
-        date: new Date("2024-03-01"),
+        date: "2024-03-01T00:00:00.000Z",
         postUrl: POSTER_URL,
-        rating: 8.6,
+        rating: "8.6",
         genre: "Sci-Fi",
     },
     {
         id: "sicario",
         title: "Sicario",
-        date: new Date("2015-09-18"),
+        date: "2015-09-18T00:00:00.000Z",
         postUrl: POSTER_URL,
-        rating: 8.5,
+        rating: "8.5",
         genre: "Thriller",
     },
     {
         id: "prisoners",
         title: "Prisoners",
-        date: new Date("2013-09-20"),
+        date: "2013-09-20T00:00:00.000Z",
         postUrl: POSTER_URL,
-        rating: 8.8,
+        rating: "8.8",
         genre: "Crime",
     },
 ];
@@ -94,12 +94,12 @@ export function FilmConnections() {
                             />
                             <span className={styles.ratingBadge}>
                 <Star size={11} fill="currentColor" />
-                <span>{film.rating.toFixed(1)}</span>
+                <span>{Number(film.rating).toFixed(1)}</span>
               </span>
                         </div>
                         <div className={styles.cardInfo}>
               <span className={styles.cardTitle}>
-                {film.title} ({film.date.getFullYear()})
+                {film.title} ({film.date ? new Date(film.date).getFullYear() : "—"})
               </span>
                             <span className={styles.cardMeta}>{film.genre}</span>
                         </div>

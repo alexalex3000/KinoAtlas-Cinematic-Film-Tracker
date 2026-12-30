@@ -44,6 +44,9 @@ export async function clientFetch<T>(
                 headers,
             });
         } catch (error) {
+            if (error instanceof DOMException && error.name === 'AbortError') {
+                throw error;
+            }
             console.error(`[clientFetch] Network error on ${url}:`, error);
             return null;
         }
