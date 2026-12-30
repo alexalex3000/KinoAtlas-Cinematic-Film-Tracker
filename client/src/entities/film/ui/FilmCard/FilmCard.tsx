@@ -1,5 +1,6 @@
 "use client"
 
+import { memo, useState } from "react";
 import Link from "next/link";
 import { Star } from "lucide-react";
 import styles from "./FilmCard.module.scss";
@@ -11,7 +12,9 @@ interface Props {
     film: Film;
 }
 
-export function FilmCard({ film }: Props) {
+export const FilmCard = memo(function FilmCard({ film }: Props) {
+    const [hasHovered, setHasHovered] = useState(false);
+
     const formattedRating = Number(film.rating).toFixed(1);
     const authorName = film.author
         ? [film.author.name, film.author.surname].filter(Boolean).join(" ")
@@ -19,12 +22,18 @@ export function FilmCard({ film }: Props) {
     const releaseYear = film.date ? new Date(film.date).getFullYear() : "—";
 
     return (
-        <article className={styles.card}>
+        <article
+            className={styles.card}
+            onMouseEnter={() => {
+                if (!hasHovered) setHasHovered(true);
+            }}
+        >
             <div className={styles.posterWrap}>
                 <Image
                     src={film.postUrl}
                     alt={film.title}
                     fill
+                    unoptimized
                     sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 20vw"
                     className={styles.posterImage}
                 />
@@ -39,19 +48,21 @@ export function FilmCard({ film }: Props) {
                     <span className={styles.formatBadge}>{film.camera}</span>
                 )}
 
-                <div className={styles.overlay}>
-                    <div className={styles.overlayTop}>
-                        <span className={styles.inspectLabel}>Active Inspect</span>
-                        <span className={styles.overlayRating}>
-              <Star size={11} fill="currentColor" />
-              <span>{formattedRating}</span>
-            </span>
+                {hasHovered && (
+                    <div className={styles.overlay}>
+                        <div className={styles.overlayTop}>
+                            <span className={styles.inspectLabel}>Active Inspect</span>
+                            <span className={styles.overlayRating}>
+                  <Star size={11} fill="currentColor" />
+                  <span>{formattedRating}</span>
+                </span>
+                        </div>
+
+                        <FilmCardActions />
+
+                        <span className={styles.overlayMood}>{film.genre}</span>
                     </div>
-
-                    <FilmCardActions />
-
-                    <span className={styles.overlayMood}>{film.genre}</span>
-                </div>
+                )}
             </div>
 
             <Link href={`/films/catalog/${film.id}`} className={styles.info}>
@@ -66,4 +77,4 @@ export function FilmCard({ film }: Props) {
             </Link>
         </article>
     );
-}
+});

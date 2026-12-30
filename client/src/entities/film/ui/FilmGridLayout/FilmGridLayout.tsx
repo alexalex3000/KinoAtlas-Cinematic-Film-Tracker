@@ -5,7 +5,7 @@ import {FilmCard} from "@/entities/film/ui/FilmCard/FilmCard";
 import {filmApi} from "@/entities/film/api/film.api";
 import {useInfiniteQuery} from "@tanstack/react-query";
 import {filmKey} from "@/entities/film/api/film.key";
-import {useEffect, useRef} from "react";
+import {useEffect, useMemo, useRef} from "react";
 import {FilmGridSkeleton} from "@/widgets/film-grid/ui/FilmGridSkeleton/FilmGridSkeleton";
 
 export default function FilmGridLayout(){
@@ -18,13 +18,16 @@ export default function FilmGridLayout(){
     } = useInfiniteQuery({
         queryKey: filmKey.all,
         initialPageParam: 0,
-        queryFn: ({pageParam, signal}) => filmApi.getFilms(pageParam, 30, signal),
+        queryFn: ({pageParam, signal}) => filmApi.getFilms(pageParam, 20, signal),
         getNextPageParam: (lastPage, _allPages, lastPageParam, _allPageParams) => {
             return lastPage.hasMore ? lastPageParam + 1 : undefined
         }
     })
 
-    const films = data?.pages.flatMap((page) => page.films) ?? [];
+    const films = useMemo(
+        () => data?.pages.flatMap((page) => page.films) ?? [],
+        [data]
+    );
 
     const triggerRef = useRef<HTMLDivElement>(null);
 
@@ -38,7 +41,7 @@ export default function FilmGridLayout(){
                     fetchNextPage();
                 }
             },
-            { rootMargin: "200px" }
+            { rootMargin: "600px" }
         );
 
         observer.observe(element);
