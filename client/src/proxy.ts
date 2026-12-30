@@ -87,6 +87,17 @@ export async function proxy(request: NextRequest) {
                 });
                 return response;
             }
+
+
+            else if (refreshRes.status === "unauthorized"){
+                const response = NextResponse.next()
+
+                response.cookies.delete("refreshToken");
+                response.cookies.delete("accessToken");
+
+                return response
+            }
+
             else if(refreshRes.status === "server_error"){
                 console.log("Server is not available")
             }

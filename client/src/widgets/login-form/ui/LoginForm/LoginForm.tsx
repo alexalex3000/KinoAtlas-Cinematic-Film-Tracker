@@ -78,8 +78,7 @@ export function LoginForm() {
 
     useEffect(() => {
         if (state.success) {
-            router.replace("/films/catalog");
-            router.refresh();
+            window.location.replace("/films/catalog")
             return
         }
 

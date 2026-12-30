@@ -13,11 +13,13 @@ class TokenService{
 
     generateTokens(payload: TokenPayload){
         const accessToken = jwt.sign(payload, this.accessSecret, {
-            expiresIn: this.accessExpiresIn as jwt.SignOptions["expiresIn"]
+            expiresIn: this.accessExpiresIn as jwt.SignOptions["expiresIn"],
+            jwtid: crypto.randomUUID()
         })
 
         const refreshToken = jwt.sign(payload, this.refreshSecret, {
-            expiresIn: this.refreshExpiresIn as jwt.SignOptions["expiresIn"]
+            expiresIn: this.refreshExpiresIn as jwt.SignOptions["expiresIn"],
+            jwtid: crypto.randomUUID()
         })
 
         return {accessToken, refreshToken};
