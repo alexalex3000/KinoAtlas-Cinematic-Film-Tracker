@@ -1,25 +1,15 @@
 import {filmServiceExample} from "./film.service";
 import {NextFunction, Response, Request} from "express";
+import {FilmsQuery} from "./film.type";
+import {AuthorizedRequest} from "../../middleware/auth.middleware";
 
 class FilmController{
-    async getFilms(req: Request<{}, {}, {}, {limit: string, page_number: string}>, res: Response, next: NextFunction){
+    async getFilms(req: AuthorizedRequest, res: Response<unknown, {query: FilmsQuery}>, next: NextFunction){
         try{
-            const {
-                limit,
-                page_number
-            } = req.query
+            const userId = req.user!.id
+            const queryData = res.locals.query
 
-            const parsedLimit = limit ? Number(limit) : 30
-            const parsedPage = page_number ? Number(page_number) : 0
-
-            const formattedLimit = Number.isInteger(parsedLimit) && parsedLimit > 0
-                ? Math.min(parsedLimit, 100)
-                : 30
-            const formattedPage = Number.isInteger(parsedPage) && parsedPage >= 0
-                ? parsedPage
-                : 0
-
-            const result = await filmServiceExample.getFilms(formattedLimit, formattedPage)
+            const result = await filmServiceExample.getFilms(userId, queryData)
 
             return res.status(200).json({
                 success: true,

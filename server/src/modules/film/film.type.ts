@@ -1,0 +1,26 @@
+import { z } from "zod";
+import { filmGenreEnum } from "../../db/enums";
+
+export const filmsQueryValidate = z.object({
+    limit: z.coerce.number().int().min(1).max(100).catch(20),
+    page_number: z.coerce.number().int().min(0).catch(0),
+    genre: z
+        .string()
+        .optional()
+        .transform((val) =>
+            filmGenreEnum.enumValues.find((g) => g.toLowerCase() === val?.toLowerCase())
+        ),
+    decade: z
+        .enum(["All Years", "2020s", "2010s", "2000s", "1990s", "Classic"])
+        .catch("All Years"),
+    min_rating: z.coerce.number().min(0).max(10).optional().catch(undefined),
+    sort: z
+        .enum(["Trending", "Top Rated", "Newest", "Most Popular"])
+        .catch("Trending"),
+    hide_watched: z
+        .string()
+        .optional()
+        .transform((v) => v === "true"),
+});
+
+export type FilmsQuery = z.infer<typeof filmsQueryValidate>;

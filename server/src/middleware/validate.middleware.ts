@@ -3,8 +3,9 @@ import { z } from "zod";
 import { NextFunction, Request, Response } from "express";
 
 interface ValidateType {
-    body?: z._ZodType;
-    file?: z._ZodType;
+    body?: z.ZodType;
+    file?: z.ZodType;
+    query?: z.ZodType
 }
 
 export const validateMiddleware = (validateData: ValidateType) => {
@@ -16,6 +17,10 @@ export const validateMiddleware = (validateData: ValidateType) => {
 
             if (validateData.file) {
                 validateData.file.parse(req.file);
+            }
+
+            if(validateData.query){
+                res.locals.query = validateData.query.parse(req.query);
             }
 
             next();

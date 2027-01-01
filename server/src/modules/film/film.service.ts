@@ -1,17 +1,70 @@
 import {db} from "../../db";
 import {filmSchema} from "./film.schema";
-import {asc} from "drizzle-orm";
+import {and, asc, eq, gte, lt, notExists, sql, SQL} from "drizzle-orm";
+import {FilmGenre} from "../../db/enums";
+import {FilmsQuery} from "./film.type";
+import {userFilmSchema} from "../user/user.schema";
 
 class FilmService{
-    async getFilms(limit: number, pageNumber: number){
+    private decadeRanges: Record<
+        Exclude<FilmsQuery["decade"], "All Years">,
+        { from?: Date; to: Date }
+    > = {
+        "2020s": { from: new Date("2020-01-01T00:00:00.000Z"), to: new Date("2030-01-01T00:00:00.000Z") },
+        "2010s": { from: new Date("2010-01-01T00:00:00.000Z"), to: new Date("2020-01-01T00:00:00.000Z") },
+        "2000s": { from: new Date("2000-01-01T00:00:00.000Z"), to: new Date("2010-01-01T00:00:00.000Z") },
+        "1990s": { from: new Date("1990-01-01T00:00:00.000Z"), to: new Date("2000-01-01T00:00:00.000Z") },
+        Classic: { to: new Date("1990-01-01T00:00:00.000Z") },
+    };
+
+    private buildWhere(query: FilmsQuery, userId?: string): SQL | undefined {
+        const conditions: SQL[] = [];
+
+        if (query.genre) {
+            conditions.push(eq(filmSchema.genre, query.genre));
+        }
+
+        if (query.decade !== "All Years") {
+            const { from, to } = this.decadeRanges[query.decade];
+            if (from) {
+                conditions.push(gte(filmSchema.date, from));
+            }
+            conditions.push(lt(filmSchema.date, to));
+        }
+
+        if (query.min_rating !== undefined) {
+            conditions.push(gte(filmSchema.rating, String(query.min_rating)));
+        }
+
+        if (query.hide_watched && userId) {
+            conditions.push(
+                notExists(
+                    db
+                        .select({ one: sql`1` })
+                        .from(userFilmSchema)
+                        .where(
+                            and(
+                                eq(userFilmSchema.filmId, filmSchema.id),
+                                eq(userFilmSchema.userId, userId),
+                                eq(userFilmSchema.role, "watched"),
+                            ),
+                        ),
+                ),
+            );
+        }
+
+        return conditions.length > 0 ? and(...conditions) : undefined;
+    }
+
+    async getFilms(userId: string, query: FilmsQuery){
         const result = await db.transaction(async (tx) => {
             const films = await tx
                 .select()
                 .from(filmSchema)
-                .limit(limit + 1)
-                .offset(limit * pageNumber)
+                .limit(query.limit + 1)
+                .offset(query.limit * query.page_number)
+                .where(this.buildWhere(query, userId))
                 .orderBy(asc(filmSchema.id))
-
 
             const filmsId = films.map((film) => film.id)
 
