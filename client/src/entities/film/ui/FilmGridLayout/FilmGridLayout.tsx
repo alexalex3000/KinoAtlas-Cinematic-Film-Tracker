@@ -7,8 +7,32 @@ import {useInfiniteQuery} from "@tanstack/react-query";
 import {filmKey} from "@/entities/film/api/film.key";
 import {useEffect, useMemo, useRef} from "react";
 import {FilmGridSkeleton} from "@/widgets/film-grid/ui/FilmGridSkeleton/FilmGridSkeleton";
+import {useSearchParams} from "next/navigation";
+import {FilmDecade, FilmFilters, FilmSort} from "@/entities/film/model/types";
 
 export default function FilmGridLayout(){
+    const searchParams = useSearchParams()
+
+    const filters = useMemo<FilmFilters>(() => {
+        const genre = searchParams.get("genre");
+        const decade = searchParams.get("decade");
+        const rawRating = searchParams.get("min-rating");
+        const sort = searchParams.get("sort");
+        const watch = searchParams.get("watch");
+
+        const parsedRating = rawRating && rawRating !== "Any"
+            ? Number.parseFloat(rawRating)
+            : undefined;
+
+        return {
+            genre: genre && genre !== "all" ? (genre as FilmFilters["genre"]) : undefined,
+            decade: (decade as FilmDecade) ?? undefined,
+            min_rating: Number.isNaN(parsedRating) ? undefined : parsedRating,
+            sort: (sort as FilmSort) ?? undefined,
+            hide_watched: watch === "true",
+        };
+    }, [searchParams]);
+
     const {
         data,
         hasNextPage,
@@ -16,9 +40,17 @@ export default function FilmGridLayout(){
         isPending,
         isFetchingNextPage
     } = useInfiniteQuery({
-        queryKey: filmKey.all,
+        queryKey: [...filmKey.all, filters],
         initialPageParam: 0,
-        queryFn: ({pageParam, signal}) => filmApi.getFilms(pageParam, 20, signal),
+        queryFn: ({pageParam, signal}) => {
+            const queryParams = {
+                ...filters,
+                page_number: pageParam,
+                limit: 30
+            }
+
+            return filmApi.getFilms(queryParams, signal)
+        },
         getNextPageParam: (lastPage, _allPages, lastPageParam, _allPageParams) => {
             return lastPage.hasMore ? lastPageParam + 1 : undefined
         }

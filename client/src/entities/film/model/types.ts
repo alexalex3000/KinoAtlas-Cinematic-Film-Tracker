@@ -448,3 +448,30 @@ export interface Film {
     genre: FilmGenre;
     country: Country;
 }
+
+export type FilmDecade =
+    | "All Years"
+    | "2020s"
+    | "2010s"
+    | "2000s"
+    | "1990s"
+    | "Classic";
+
+export type FilmSort =
+    | "Trending"
+    | "Top Rated"
+    | "Newest"
+    | "Most Popular";
+
+export interface FilmFilters {
+    genre?: FilmGenre | Lowercase<FilmGenre> | "all";
+    decade?: FilmDecade;
+    min_rating?: number;
+    sort?: FilmSort;
+    hide_watched?: boolean;
+}
+
+export interface FilmFilterQuery extends FilmFilters {
+    page_number: number;
+    limit?: number;
+}
