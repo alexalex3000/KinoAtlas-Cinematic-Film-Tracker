@@ -9,6 +9,7 @@ import {useEffect, useMemo, useRef} from "react";
 import {FilmGridSkeleton} from "@/widgets/film-grid/ui/FilmGridSkeleton/FilmGridSkeleton";
 import {useSearchParams} from "next/navigation";
 import {FilmDecade, FilmFilters, FilmSort} from "@/entities/film/model/types";
+import {FilmEmptyState} from "@/entities/film/ui/FilmEmptyState/FilmEmptyState";
 
 export default function FilmGridLayout(){
     const searchParams = useSearchParams()
@@ -87,7 +88,13 @@ export default function FilmGridLayout(){
     if (isPending) {
         return <FilmGridSkeleton showHeader={false} count={10} />;
     }
-    
+
+    if (films.length === 0) {
+        return <FilmEmptyState search={filters.search} />;
+    }
+
+    console.log(films)
+
     return (
         <>
             <div className={styles.grid}>

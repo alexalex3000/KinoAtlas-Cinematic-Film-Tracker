@@ -1,0 +1,254 @@
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-container) 0%,
+    var(--color-surface-container-high) 50%,
+    var(--color-surface-container) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background: var(--color-surface-container);
+  }
+}
+
+.section {
+  position: relative;
+  width: 100%;
+  margin-top: 64px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--hairline);
+  background-color: var(--color-surface-container-lowest);
+
+  @media (min-width: 768px) {
+    min-height: calc(100dvh - 64px);
+    display: flex;
+    align-items: flex-end;
+  }
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
+.backdropShimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    #14151b 25%,
+    #1f2029 48%,
+    #14151b 72%
+  );
+  background-size: 220% 100%;
+  animation: skeletonShimmer 2.2s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    background: #16171e;
+  }
+}
+
+.scrimHorizontal {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    var(--color-background) 0%,
+    rgba(18, 19, 24, 0.9) 42%,
+    rgba(18, 19, 24, 0.25) 100%
+  );
+}
+
+.scrimVertical {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    var(--color-background) 0%,
+    transparent 55%,
+    rgba(18, 19, 24, 0.5) 100%
+  );
+}
+
+.inner {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 72px 16px 32px;
+
+  @media (min-width: 768px) {
+    padding: 48px 24px 48px;
+  }
+
+  @media (min-width: 1024px) {
+    padding: 48px 40px 56px;
+  }
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+
+  @media (min-width: 768px) {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 40px;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  max-width: 672px;
+}
+
+.titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.title {
+  display: block;
+  width: 68%;
+  max-width: 380px;
+  height: 36px;
+  border-radius: 6px;
+
+  @media (min-width: 768px) {
+    height: 44px;
+  }
+
+  @media (min-width: 1024px) {
+    height: 52px;
+  }
+}
+
+.tagline {
+  display: block;
+  width: 52%;
+  max-width: 310px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.metaShort {
+  display: block;
+  width: 44px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.metaMed {
+  display: block;
+  width: 68px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.metaLong {
+  display: block;
+  width: 112px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.metaChip {
+  display: block;
+  width: 80px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.primaryButton {
+  display: block;
+  width: 144px;
+  height: 40px;
+  border-radius: 6px;
+}
+
+.secondaryButton {
+  display: block;
+  width: 124px;
+  height: 40px;
+  border-radius: 6px;
+}
+
+.ghostButton {
+  display: block;
+  width: 184px;
+  height: 40px;
+  border-radius: 6px;
+}
+
+.dayStamp {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--hairline-strong);
+  flex-shrink: 0;
+
+  @media (min-width: 768px) {
+    align-items: flex-end;
+    padding-left: 0;
+    padding-right: 12px;
+    border-left: none;
+    border-right: 2px solid var(--hairline-strong);
+  }
+}
+
+.dayLabel {
+  display: block;
+  width: 108px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.dayMeta {
+  display: block;
+  width: 126px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+@keyframes skeletonShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

@@ -21,6 +21,21 @@ class FilmController{
             next(e)
         }
     }
+
+    async getDayliFilm(req: Request, res: Response, next: NextFunction){
+        try{
+            const result = await filmServiceExample.getDayliFilm()
+
+            return res.status(200).json({
+                success: true,
+                data: {
+                    film: result
+                }
+            })
+        } catch (e){
+            next(e)
+        }
+    }
 }
 
 export const filmControllerExample = new FilmController()

@@ -9,3 +9,7 @@ export const filmRoute = Router()
 filmRoute
     .route("/films")
     .get(authMiddleware,validateMiddleware({query: filmsQueryValidate}),filmControllerExample.getFilms)
+
+filmRoute
+    .route("/films/daily")
+    .get(filmControllerExample.getDayliFilm)

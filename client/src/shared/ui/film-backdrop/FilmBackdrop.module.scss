@@ -1,60 +1,40 @@
-.desktopBackdrop {
-  display: none;
-
-  @media (min-width: 768px) {
-    display: block;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    pointer-events: none;
-    user-select: none;
-  }
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
 }
 
-.desktopImage {
+.image {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   background-size: cover;
   background-position: center 35%;
-  opacity: 0.62;
-  transform: scale(1.03);
 }
 
-.desktopVignetteRight {
+.scrimHorizontal {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-                  to right,
-                  var(--color-surface-container-lowest) 0%,
-                  rgba(13, 14, 19, 0.78) 40%,
-                  rgba(13, 14, 19, 0.2) 75%,
-                  transparent 100%
+    to right,
+    var(--color-background) 0%,
+    rgba(18, 19, 24, 0.9) 42%,
+    rgba(18, 19, 24, 0.25) 100%
   );
 }
 
-.desktopVignetteTop {
+.scrimVertical {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-                  to top,
-                  var(--color-background) 0%,
-                  rgba(18, 19, 24, 0.35) 35%,
-                  transparent 70%,
-                  rgba(13, 14, 19, 0.45) 100%
+    to top,
+    var(--color-background) 0%,
+    transparent 55%,
+    rgba(18, 19, 24, 0.5) 100%
   );
-}
-
-.ambientGlow {
-  position: absolute;
-  top: -128px;
-  left: -128px;
-  width: 384px;
-  height: 384px;
-  border-radius: 9999px;
-  background-color: rgba(245, 166, 35, 0.12);
-  filter: blur(120px);
 }

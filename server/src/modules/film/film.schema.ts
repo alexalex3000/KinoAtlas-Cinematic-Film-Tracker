@@ -9,6 +9,8 @@ export const filmSchema = pgTable("film", {
         date: timestamp("date", {withTimezone: true}),
         duration: integer("duration").notNull(),
         postUrl: text("post_url").notNull(),
+        backdropUrl: text("backdrop_url"),
+        tagline: text("tagline"),
         rating: decimal("rating", { precision: 3, scale: 1 }).notNull(),
         camera: filmCameraEnum("camera"),
         genre: filmGenreEnum("genre").notNull(),

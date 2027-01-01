@@ -1,33 +1,107 @@
 import styles from "./FIlmBackDropInfo.module.scss";
-import {Star} from "lucide-react";
+import { Star } from "lucide-react";
+import {
+    Country,
+    FilmAuthor,
+    FilmCamera,
+    FilmGenre,
+} from "@/entities/film/model/types";
 
-export default function FIlmBackDropInfo(){
+interface Props {
+    title: string;
+    tagline?: string | null;
+    date: string | null;
+    duration: number;
+    genre: FilmGenre;
+    country: Country;
+    author: FilmAuthor | null;
+    rating: string;
+    camera: FilmCamera | null;
+}
+
+function formatDuration(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    if (hours === 0) return `${mins}m`;
+    if (mins === 0) return `${hours}h`;
+    return `${hours}h ${mins}m`;
+}
+
+export default function FIlmBackDropInfo({
+    title,
+    tagline,
+    date,
+    duration,
+    genre,
+    country,
+    author,
+    rating,
+    camera,
+}: Props) {
+    const year = date ? new Date(date).getUTCFullYear() : null;
+    const validYear = year && !Number.isNaN(year) ? year : null;
+    const directorName = author
+        ? `${author.name} ${author.surname}`.trim()
+        : null;
+    const numericRating = Number.parseFloat(rating);
+    const formattedRating = Number.isNaN(numericRating)
+        ? rating
+        : numericRating.toFixed(1);
+
     return (
         <>
             <div className={styles.titleGroup}>
-                <h1 className={styles.title}>Dune: Part Two</h1>
-                <p className={styles.tagline}>
-                    The cinematic reckoning on Arrakis.
-                </p>
+                <h1 className={styles.title}>{title}</h1>
+                {tagline && <p className={styles.tagline}>{tagline}</p>}
             </div>
 
             <div className={styles.meta}>
-                <span className={styles.yearTag}>2024</span>
-                <span className={styles.dot}>·</span>
-                <span>2h 46m</span>
-                <span className={styles.dot}>·</span>
-                <span className={styles.genres}>Sci-Fi / Adventure</span>
-                <span className={styles.dot}>·</span>
-                <span>Dir. Denis Villeneuve</span>
-                <span className={styles.dot}>·</span>
+                {validYear && (
+                    <>
+                        <span className={styles.metaNum}>{validYear}</span>
+                        <span className={styles.dot} aria-hidden="true">·</span>
+                    </>
+                )}
+
+                {duration > 0 && (
+                    <>
+                        <span className={styles.metaNum}>
+                            {formatDuration(duration)}
+                        </span>
+                        <span className={styles.dot} aria-hidden="true">·</span>
+                    </>
+                )}
+
+                <span>{genre}</span>
+                <span className={styles.dot} aria-hidden="true">·</span>
+                <span>{country}</span>
+
+                {directorName && (
+                    <>
+                        <span className={styles.dot} aria-hidden="true">·</span>
+                        <span className={styles.director}>
+                            Dir. {directorName}
+                        </span>
+                    </>
+                )}
+
+                <span className={styles.dot} aria-hidden="true">·</span>
                 <span className={styles.rating}>
-              <Star size={14} fill="currentColor" />
-              <span>8.6</span>
-              <span className={styles.votes}>(124k votes)</span>
-            </span>
-                <span className={styles.dot}>·</span>
-                <span className={styles.formatTag}>4K HDR ATMOS</span>
+                    <Star
+                        size={13}
+                        fill="currentColor"
+                        className={styles.ratingStar}
+                    />
+                    <span className={styles.metaNum}>{formattedRating}</span>
+                </span>
+
+                {camera && (
+                    <>
+                        <span className={styles.dot} aria-hidden="true">·</span>
+                        <span className={styles.formatTag}>{camera}</span>
+                    </>
+                )}
             </div>
         </>
-    )
+    );
 }

@@ -5,6 +5,7 @@ import { countryEnum, filmCameraEnum, filmGenreEnum } from "./enums";
 
 const TMDB_BASE = "https://api.themoviedb.org/3";
 const POSTER_BASE = "https://image.tmdb.org/t/p/w500";
+const BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
 const AVATAR_BASE = "https://image.tmdb.org/t/p/w300";
 
 const PAGES_TO_FETCH = 25;
@@ -134,6 +135,8 @@ interface TmdbMovieDetail {
     release_date: string;
     runtime: number | null;
     poster_path: string | null;
+    backdrop_path: string | null;
+    tagline: string | null;
     vote_average: number;
     genres: Array<{ name: string }>;
     production_countries: Array<{ name: string }>;
@@ -255,6 +258,8 @@ async function seedFromTmdb() {
                     date: releaseDate,
                     duration: m.runtime ?? 120,
                     postUrl: `${POSTER_BASE}${m.poster_path}`,
+                    backdropUrl: m.backdrop_path ? `${BACKDROP_BASE}${m.backdrop_path}` : null,
+                    tagline: m.tagline?.trim() || null,
                     rating: Math.min(9.9, Math.max(1.0, m.vote_average)).toFixed(1),
                     camera: pickCamera(releaseYear, i),
                     genre: mapGenre(m.genres),

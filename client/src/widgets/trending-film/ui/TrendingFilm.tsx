@@ -1,48 +1,83 @@
-import {  Star } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import styles from "./TrendingFilm.module.scss";
 import FilmBackdrop from "@/shared/ui/film-backdrop/FilmBackdrop";
-import FIlmBackDropInfo from "@/shared/ui/film-backdrop-info/FIlmBackDropInfo";
 import FilmBackdropActions from "@/features/film-backdrop-actions/ui/FilmBackdropActions";
+import FilmBackDropInfo from "@/shared/ui/film-backdrop-info/FIlmBackDropInfo";
+import { filmServerApi } from "@/entities/film/api/film.server-api";
+import { getApiErrorMessage } from "@/shared/api/api-response";
 
-const BACKDROP_URL =
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuBe88NgxEnoWvv-W9MojPlC1iEQjTQ4TlZPRR4M5s-m9sxDQ8o6zQ51DIxUMvZikHqMaMssFKbcWaGM4Bl2fkLm5rMKP5GMBlM5GblzEXsMw8J4CeQZxclLcvNjfX5mFgufX0fhTbg2JmMZgAS0xs1Xn2TnbcjYr6fnqfEx7z3GjYYYs1VhbzL0h1oQAr8IZHCO7UFEXg9uqXJ3b4meC9NvTGipmFvNEbBm_iQWExPO";
+function formatDayLabel(): string {
+    return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "2-digit",
+        timeZone: "UTC",
+    }).format(new Date());
+}
 
-export function TrendingFilm() {
-    return (
-        <section className={styles.section}>
+export async function TrendingFilm() {
+    const response = await filmServerApi.getDailyFilm();
 
-            <FilmBackdrop url={BACKDROP_URL}/>
-            <div className={styles.card}>
-                <div
-                    className={styles.mobileBackdrop}
-                    style={{ backgroundImage: `url('${BACKDROP_URL}')` }}
-                >
-                    <div className={styles.mobileVignette} />
-                    <div className={styles.mobileTopBar}>
-                        <div className={styles.badge}>
-                            <span className={styles.badgeDot} />
-                            <span className={styles.badgeText}>
-                Featured Discovery · Trending #1
-              </span>
-                        </div>
-                        <span className={styles.mobileRatingPill}>
-              <Star size={12} fill="currentColor" color="var(--color-primary)" />
-              8.6
-            </span>
+    if (!response.success || !response.data?.film) {
+        const errorMessage = !response.success
+            ? getApiErrorMessage(response.error)
+            : "No featured film is available right now.";
+
+        return (
+            <section
+                aria-label="Film of the Day"
+                className={styles.errorSection}
+                role="alert"
+            >
+                <div className={styles.errorInner}>
+                    <AlertCircle
+                        size={20}
+                        strokeWidth={1.75}
+                        className={styles.errorIcon}
+                        aria-hidden="true"
+                    />
+                    <div className={styles.errorCopy}>
+                        <p className={styles.errorTitle}>
+                            Could not load Film of the Day
+                        </p>
+                        <p className={styles.errorMessage}>{errorMessage}</p>
                     </div>
                 </div>
+            </section>
+        );
+    }
 
-                <div className={styles.content}>
-                    <div className={`${styles.badge} ${styles.badgeDesktopOnly}`}>
-                        <span className={styles.badgeDot} />
-                        <span className={styles.badgeText}>
-              Featured Discovery · Trending #1
-            </span>
+    const { film } = response.data;
+    const dayLabel = formatDayLabel();
+
+    return (
+        <section aria-label="Film of the Day" className={styles.section}>
+            <FilmBackdrop url={film.backdropUrl ?? film.postUrl} />
+
+            <div className={styles.inner}>
+                <div className={styles.row}>
+                    <div className={styles.content}>
+                        <FilmBackDropInfo
+                            title={film.title}
+                            tagline={film.tagline}
+                            date={film.date}
+                            duration={film.duration}
+                            genre={film.genre}
+                            country={film.country}
+                            author={film.author}
+                            rating={film.rating}
+                            camera={film.camera}
+                        />
+                        <FilmBackdropActions filmId={film.id} />
                     </div>
 
-                    <FIlmBackDropInfo/>
-
-                    <FilmBackdropActions/>
+                    <div className={styles.dayStamp}>
+                        <span className={styles.dayLabel}>Film of the Day</span>
+                        <span className={styles.dayMeta}>
+                            {film.camera
+                                ? `${dayLabel} · ${film.camera}`
+                                : dayLabel}
+                        </span>
+                    </div>
                 </div>
             </div>
         </section>

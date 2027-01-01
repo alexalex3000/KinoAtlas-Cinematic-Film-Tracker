@@ -1,6 +1,6 @@
 import {db} from "../../db";
 import {filmSchema} from "./film.schema";
-import {and, asc, desc, eq, gte, ilike, lt, notExists, sql, SQL} from "drizzle-orm";
+import {and, asc, desc, eq, gte, ilike, isNotNull, lt, notExists, sql, SQL} from "drizzle-orm";
 import {FilmsQuery} from "./film.type";
 import {userFilmSchema} from "../user/user.schema";
 
@@ -131,6 +131,56 @@ class FilmService{
         })
 
         return result ?? null
+    }
+
+    async getDayliFilm(){
+        const dayIndex = Math.floor(Date.now() / 86_400_000);
+
+        const poolWhere = and(
+            gte(filmSchema.rating, "8.0"),
+            isNotNull(filmSchema.backdropUrl),
+        );
+
+        const result = await db.transaction(async (tx) => {
+            const [{ total }] = await tx
+                .select({ total: sql<number>`count(*)::int` })
+                .from(filmSchema)
+                .where(poolWhere);
+
+            if (total === 0) {
+                return null;
+            }
+
+            const offset = (dayIndex * 2654435761) % total;
+
+            const [film] = await tx
+                .select()
+                .from(filmSchema)
+                .where(poolWhere)
+                .orderBy(asc(filmSchema.id))
+                .limit(1)
+                .offset(offset);
+
+            if (!film) {
+                return null;
+            }
+
+            const author = await tx.query.filmPersonSchema.findFirst({
+                where: (table, { eq, and }) =>
+                    and(eq(table.filmId, film.id), eq(table.role, "author")),
+                with: {
+                    person: true,
+                },
+            });
+
+            return {
+                ...film,
+                author: author?.person ?? null,
+            };
+        });
+
+        return result ?? null;
+
     }
 }
 

@@ -1,34 +1,31 @@
-"use client"
-
+import { ArrowRight, BookmarkPlus, Check } from "lucide-react";
 import styles from "./FilmBackdropActions.module.scss";
-import {ArrowRight, BookmarkPlus, Check, Info} from "lucide-react";
-import Link from "next/link";
 
-export default function FilmBackdropActions(){
+interface Props {
+    filmId: string;
+}
+
+export default function FilmBackdropActions({ filmId }: Props) {
     return (
-        <div className={styles.actions}>
+        <div className={styles.actions} data-film-id={filmId}>
             <button type="button" className={styles.primaryButton}>
-                <Check size={18} />
+                <Check size={16} strokeWidth={2.2} />
                 <span>Mark Watched</span>
             </button>
 
             <button type="button" className={styles.secondaryButton}>
-                <BookmarkPlus size={18} className={styles.secondaryIcon} />
-                <span>+ Watchlist</span>
+                <BookmarkPlus size={16} strokeWidth={1.9} />
+                <span>Watchlist</span>
             </button>
 
-            <Link
-                href="/movies/dune-part-two"
-                aria-label="More details"
-                className={styles.infoButton}
-            >
-                <Info size={18} />
-            </Link>
-
-            <Link href="/atlas" className={styles.connectionsLink}>
-                <span>Explore Connections (7 Linked Films)</span>
-                <ArrowRight size={15} className={styles.arrowIcon} />
-            </Link>
+            <button type="button" className={styles.ghostButton}>
+                <span>Explore Connections</span>
+                <ArrowRight
+                    size={16}
+                    strokeWidth={1.9}
+                    className={styles.arrowIcon}
+                />
+            </button>
         </div>
-    )
+    );
 }

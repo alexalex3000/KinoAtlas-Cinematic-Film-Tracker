@@ -442,6 +442,8 @@ export interface Film {
     date: string | null;
     duration: number;
     postUrl: string;
+    backdropUrl?: string | null;
+    tagline?: string | null;
     rating: string;
     actors?: Actor[];
     camera: FilmCamera | null;
