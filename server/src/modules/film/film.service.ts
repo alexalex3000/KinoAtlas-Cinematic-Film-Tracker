@@ -1,6 +1,6 @@
 import {db} from "../../db";
 import {filmSchema} from "./film.schema";
-import {and, asc, desc, eq, gte, lt, notExists, sql, SQL} from "drizzle-orm";
+import {and, asc, desc, eq, gte, ilike, lt, notExists, sql, SQL} from "drizzle-orm";
 import {FilmsQuery} from "./film.type";
 import {userFilmSchema} from "../user/user.schema";
 
@@ -33,6 +33,11 @@ class FilmService{
 
         if (query.min_rating !== undefined) {
             conditions.push(gte(filmSchema.rating, String(query.min_rating)));
+        }
+
+        if(query.search != undefined){
+            const escaped = query.search.replace(/[%_\\]/g, "\\$&");
+            conditions.push(ilike(filmSchema.title, `%${escaped}%`));
         }
 
         if (query.hide_watched && userId) {

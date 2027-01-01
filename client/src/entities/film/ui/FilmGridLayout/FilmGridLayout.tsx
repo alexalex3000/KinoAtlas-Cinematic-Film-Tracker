@@ -3,7 +3,7 @@
 import styles from "./FilmGridLayout.module.scss"
 import {FilmCard} from "@/entities/film/ui/FilmCard/FilmCard";
 import {filmApi} from "@/entities/film/api/film.api";
-import {useInfiniteQuery} from "@tanstack/react-query";
+import {keepPreviousData, useInfiniteQuery} from "@tanstack/react-query";
 import {filmKey} from "@/entities/film/api/film.key";
 import {useEffect, useMemo, useRef} from "react";
 import {FilmGridSkeleton} from "@/widgets/film-grid/ui/FilmGridSkeleton/FilmGridSkeleton";
@@ -19,6 +19,7 @@ export default function FilmGridLayout(){
         const rawRating = searchParams.get("min-rating");
         const sort = searchParams.get("sort");
         const watch = searchParams.get("watch");
+        const search = searchParams.get("search")?.trim().toLowerCase();
 
         const parsedRating = rawRating && rawRating !== "Any"
             ? Number.parseFloat(rawRating)
@@ -30,6 +31,7 @@ export default function FilmGridLayout(){
             min_rating: Number.isNaN(parsedRating) ? undefined : parsedRating,
             sort: (sort as FilmSort) ?? undefined,
             hide_watched: watch === "true",
+            search: search ? search : undefined
         };
     }, [searchParams]);
 
@@ -53,7 +55,8 @@ export default function FilmGridLayout(){
         },
         getNextPageParam: (lastPage, _allPages, lastPageParam, _allPageParams) => {
             return lastPage.hasMore ? lastPageParam + 1 : undefined
-        }
+        },
+        placeholderData: keepPreviousData,
     })
 
     const films = useMemo(

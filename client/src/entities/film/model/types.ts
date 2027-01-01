@@ -469,6 +469,7 @@ export interface FilmFilters {
     min_rating?: number;
     sort?: FilmSort;
     hide_watched?: boolean;
+    search?: string
 }
 
 export interface FilmFilterQuery extends FilmFilters {

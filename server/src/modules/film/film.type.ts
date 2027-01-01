@@ -21,6 +21,7 @@ export const filmsQueryValidate = z.object({
         .string()
         .optional()
         .transform((v) => v === "true"),
+    search: z.string().trim().min(1).max(100).optional().catch(undefined),
 });
 
 export type FilmsQuery = z.infer<typeof filmsQueryValidate>;

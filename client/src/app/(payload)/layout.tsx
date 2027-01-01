@@ -3,7 +3,7 @@ import { Header } from "@/widgets/header/ui/Header";
 import { Footer } from "@/widgets/footer/ui/Footer";
 import styles from "./styles.module.scss";
 import { userApi } from "@/entities/user/api/user.api";
-import { redirect } from "next/navigation";
+import {redirect} from "next/navigation";
 import { UserProvider } from "@/shared/providers/UserProvider";
 
 async function AuthGate({ children }: { children: React.ReactNode }) {
