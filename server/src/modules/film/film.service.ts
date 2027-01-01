@@ -1,7 +1,6 @@
 import {db} from "../../db";
 import {filmSchema} from "./film.schema";
-import {and, asc, eq, gte, lt, notExists, sql, SQL} from "drizzle-orm";
-import {FilmGenre} from "../../db/enums";
+import {and, asc, desc, eq, gte, lt, notExists, sql, SQL} from "drizzle-orm";
 import {FilmsQuery} from "./film.type";
 import {userFilmSchema} from "../user/user.schema";
 
@@ -56,15 +55,40 @@ class FilmService{
         return conditions.length > 0 ? and(...conditions) : undefined;
     }
 
+    private buildOrderBy(sort: FilmsQuery["sort"]): SQL[] {
+        switch (sort) {
+            case "Top Rated":
+                return [desc(filmSchema.rating), asc(filmSchema.id)];
+
+            case "Newest":
+                return [sql`${filmSchema.date} DESC NULLS LAST`, asc(filmSchema.id)];
+
+            case "Most Popular":
+                return [
+                    sql`(SELECT count(*) FROM ${userFilmSchema} WHERE ${userFilmSchema.filmId} = ${filmSchema.id}) DESC`,
+                    desc(filmSchema.rating),
+                    asc(filmSchema.id),
+                ];
+
+            case "Trending":
+            default:
+                return [
+                    desc(filmSchema.rating),
+                    sql`${filmSchema.date} DESC NULLS LAST`,
+                    asc(filmSchema.id),
+                ];
+        }
+    }
+
     async getFilms(userId: string, query: FilmsQuery){
         const result = await db.transaction(async (tx) => {
             const films = await tx
                 .select()
                 .from(filmSchema)
+                .where(this.buildWhere(query, userId))
+                .orderBy(...this.buildOrderBy(query.sort))
                 .limit(query.limit + 1)
                 .offset(query.limit * query.page_number)
-                .where(this.buildWhere(query, userId))
-                .orderBy(asc(filmSchema.id))
 
             const filmsId = films.map((film) => film.id)
 
