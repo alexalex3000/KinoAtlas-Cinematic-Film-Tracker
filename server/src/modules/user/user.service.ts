@@ -1,8 +1,9 @@
 import {db} from "../../db";
-import {userSchema} from "./user.schema";
-import {eq} from "drizzle-orm";
+import {userFilmSchema, userSchema} from "./user.schema";
+import {and, eq} from "drizzle-orm";
 import {collectionSchema} from "../collection/collection.schema";
 import {User} from "./user.type";
+import {UserFilmCondition} from "../../db/enums";
 
 export const SAFE_USER_COLUMNS = {
     id: userSchema.id,
@@ -79,6 +80,32 @@ class UserService{
             .returning(SAFE_USER_COLUMNS)
 
         return updatedUser ?? null
+    }
+
+    async changeFilmStatus(userId: string, filmId: string, filmRole: UserFilmCondition) {
+        return db.transaction(async (tx) => {
+            const deleted = await tx
+                .delete(userFilmSchema)
+                .where(
+                    and(
+                        eq(userFilmSchema.userId, userId),
+                        eq(userFilmSchema.filmId, filmId),
+                        eq(userFilmSchema.role, filmRole),
+                    ),
+                )
+                .returning({ filmId: userFilmSchema.filmId });
+
+            if (deleted.length > 0) {
+                return { role: filmRole, active: false };
+            }
+
+            await tx
+                .insert(userFilmSchema)
+                .values({ userId, filmId, role: filmRole })
+                .onConflictDoNothing();
+
+            return { role: filmRole, active: true };
+        });
     }
 }
 

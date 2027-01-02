@@ -12,4 +12,4 @@ filmRoute
 
 filmRoute
     .route("/films/daily")
-    .get(filmControllerExample.getDayliFilm)
+    .get(filmControllerExample.getDailyFilm)

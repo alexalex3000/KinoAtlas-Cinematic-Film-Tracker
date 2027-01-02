@@ -2,7 +2,7 @@ import {Router} from "express";
 import {authMiddleware} from "../../middleware/auth.middleware";
 import {userControllerExample} from "./user.controller";
 import {validateMiddleware} from "../../middleware/validate.middleware";
-import {avatarFileValidate, userValidate} from "./user.type";
+import {avatarFileValidate, filmIdValidate, userValidate} from "./user.type";
 import {uploadAvatarMiddleware} from "../../middleware/upload.middleware";
 
 export const userRoute = Router()
@@ -20,3 +20,15 @@ userRoute
     .route("/me/avatar")
     .patch(authMiddleware, uploadAvatarMiddleware, validateMiddleware({ file: avatarFileValidate }), userControllerExample.updateMyAvatar)
     .delete(authMiddleware, userControllerExample.deleteMyAvatar)
+
+userRoute
+    .route("/me/films/watched")
+    .post(authMiddleware, validateMiddleware({body: filmIdValidate}), userControllerExample.filmToggleWatched)
+
+userRoute
+    .route("/me/films/favorite")
+    .post(authMiddleware, validateMiddleware({body: filmIdValidate}), userControllerExample.filmToggleFavorite)
+
+userRoute
+    .route("/me/films/wanted")
+    .post(authMiddleware, validateMiddleware({body: filmIdValidate}), userControllerExample.filmToggleWanted)

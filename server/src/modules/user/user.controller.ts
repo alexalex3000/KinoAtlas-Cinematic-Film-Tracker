@@ -2,7 +2,7 @@ import {AuthorizedRequest} from "../../middleware/auth.middleware";
 import {NextFunction, Response} from "express";
 import {userServiceExample} from "./user.service";
 import {HttpError} from "../../middleware/error.middleware";
-import {User} from "./user.type";
+import {FilmId, User} from "./user.type";
 import {s3Service} from "../../shared/s3/s3.service";
 
 class UserController{
@@ -125,6 +125,57 @@ class UserController{
                 data: {
                     user
                 }
+            })
+        } catch (e){
+            next(e)
+        }
+    }
+
+    async filmToggleWatched(req: AuthorizedRequest<{}, {}, FilmId>, res: Response, next: NextFunction){
+        try{
+            const userId = req.user!.id
+
+            const filmId = req.body.filmId
+
+            const result = await userServiceExample.changeFilmStatus(userId, filmId, "watched")
+
+            return res.status(200).json({
+                success: true,
+                data: result
+            })
+        } catch (e){
+            next(e)
+        }
+    }
+
+    async filmToggleFavorite(req: AuthorizedRequest<{}, {}, FilmId>, res: Response, next: NextFunction){
+        try{
+            const userId = req.user!.id
+
+            const filmId = req.body.filmId
+
+            const result = await userServiceExample.changeFilmStatus(userId, filmId, "favorite")
+
+            return res.status(200).json({
+                success: true,
+                data: result
+            })
+        } catch (e){
+            next(e)
+        }
+    }
+
+    async filmToggleWanted(req: AuthorizedRequest<{}, {}, FilmId>, res: Response, next: NextFunction){
+        try{
+            const userId = req.user!.id
+
+            const filmId = req.body.filmId
+
+            const result = await userServiceExample.changeFilmStatus(userId, filmId, "wanted")
+
+            return res.status(200).json({
+                success: true,
+                data: result
             })
         } catch (e){
             next(e)

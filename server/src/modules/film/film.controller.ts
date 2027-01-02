@@ -22,9 +22,9 @@ class FilmController{
         }
     }
 
-    async getDayliFilm(req: Request, res: Response, next: NextFunction){
+    async getDailyFilm(req: Request, res: Response, next: NextFunction){
         try{
-            const result = await filmServiceExample.getDayliFilm()
+            const result = await filmServiceExample.getDailyFilm()
 
             return res.status(200).json({
                 success: true,

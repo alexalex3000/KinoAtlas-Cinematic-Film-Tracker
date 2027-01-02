@@ -27,6 +27,12 @@ export const userValidate = z.object({
     country: z.enum(countryEnum.enumValues).nullable(),
 }).partial();
 
+export const filmIdValidate = z.object({
+    filmId: z.uuid("Invalid film id"),
+})
+
+export type FilmId = z.infer<typeof filmIdValidate>
+
 export type User = Required<z.infer<typeof userValidate>>
 
 export const avatarFileValidate = z.object(

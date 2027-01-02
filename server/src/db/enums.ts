@@ -234,3 +234,5 @@ export const oauthProviderEnum = pgEnum("oauth_provider", ["google", "github"]);
 export type Country = (typeof countryEnum.enumValues)[number];
 
 export type FilmGenre = (typeof filmGenreEnum.enumValues)[number];
+
+export type UserFilmCondition = (typeof filmRoleEnum.enumValues)[number]

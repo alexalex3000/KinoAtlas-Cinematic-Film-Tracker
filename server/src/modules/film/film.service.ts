@@ -148,13 +148,13 @@ class FilmService{
         return result ?? null
     }
 
-    private dailyFilm: {dayIndex: number, dayliFilm: DailyFilm | null} | null = null
+    private dailyFilm: {dayIndex: number, dailyFilm: DailyFilm | null} | null = null
 
-    async getDayliFilm(){
+    async getDailyFilm(){
         const dayIndex = Math.floor(Date.now() / 86_400_000);
 
         if(this.dailyFilm?.dayIndex === dayIndex){
-            return this.dailyFilm.dayliFilm
+            return this.dailyFilm.dailyFilm
         }
 
         const poolWhere = and(
@@ -218,9 +218,11 @@ class FilmService{
             };
         });
 
-        this.dailyFilm = {
-            dayIndex: dayIndex,
-            dayliFilm: result
+        if(result){
+            this.dailyFilm = {
+                dayIndex: dayIndex,
+                dailyFilm: result
+            }
         }
 
         return result ?? null;
