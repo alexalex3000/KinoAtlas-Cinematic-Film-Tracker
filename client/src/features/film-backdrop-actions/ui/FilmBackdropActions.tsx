@@ -86,11 +86,15 @@ export default function FilmBackdropActions({ filmId }: Props) {
                     (isMutating && variables?.role === "watched")
                 }
                 className={
-                    isWatched ? styles.primaryButtonActive : styles.primaryButton
+                    isWatched ? styles.watchedActive : styles.primaryButton
                 }
                 onClick={handleWatched}
             >
-                <Check size={16} strokeWidth={2.2} />
+                <Check
+                    size={16}
+                    strokeWidth={2.2}
+                    className={isWatched ? styles.accentIcon : undefined}
+                />
                 <span>{isWatched ? "Watched" : "Mark Watched"}</span>
             </button>
 
@@ -109,7 +113,11 @@ export default function FilmBackdropActions({ filmId }: Props) {
                 onClick={handleWanted}
             >
                 {isWanted ? (
-                    <BookmarkCheck size={16} strokeWidth={1.9} />
+                    <BookmarkCheck
+                        size={16}
+                        strokeWidth={1.9}
+                        className={styles.accentIcon}
+                    />
                 ) : (
                     <BookmarkPlus size={16} strokeWidth={1.9} />
                 )}
@@ -118,15 +126,17 @@ export default function FilmBackdropActions({ filmId }: Props) {
 
             <button
                 type="button"
+                aria-label={
+                    isFavorite ? "Remove from favorites" : "Add to favorites"
+                }
+                title={isFavorite ? "Favorited" : "Favorite"}
                 aria-pressed={isFavorite}
                 disabled={
                     isStatusPending ||
                     (isMutating && variables?.role === "favorite")
                 }
                 className={
-                    isFavorite
-                        ? styles.secondaryButtonActive
-                        : styles.secondaryButton
+                    isFavorite ? styles.iconButtonActive : styles.iconButton
                 }
                 onClick={handleFavorite}
             >
@@ -134,14 +144,14 @@ export default function FilmBackdropActions({ filmId }: Props) {
                     size={16}
                     strokeWidth={1.9}
                     fill={isFavorite ? "currentColor" : "none"}
+                    className={isFavorite ? styles.accentIcon : undefined}
                 />
-                <span>{isFavorite ? "Favorited" : "Favorite"}</span>
             </button>
 
-            <button type="button" className={styles.ghostButton}>
+            <button type="button" className={styles.connectionsButton}>
                 <span>Explore Connections</span>
                 <ArrowRight
-                    size={16}
+                    size={15}
                     strokeWidth={1.9}
                     className={styles.arrowIcon}
                 />

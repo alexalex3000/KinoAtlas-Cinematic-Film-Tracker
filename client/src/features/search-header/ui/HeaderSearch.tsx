@@ -39,6 +39,7 @@ export default function HeaderSearch(){
                 <Search size={16} className={styles.searchIcon}/>
                 <input
                     type="text"
+                    maxLength={100}
                     value={value}
                     onChange={(e) => {setValue(e.target.value)}}
                     placeholder="Search the film atlas..."

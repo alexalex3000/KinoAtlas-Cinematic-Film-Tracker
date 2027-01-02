@@ -2,10 +2,10 @@ import {db} from "../../db";
 import {userFilmSchema, userSchema} from "./user.schema";
 import {and, eq} from "drizzle-orm";
 import {collectionSchema} from "../collection/collection.schema";
+import {filmSchema} from "../film/film.schema";
+import {HttpError} from "../../middleware/error.middleware";
 import {User, UserFilmStatus} from "./user.type";
 import {UserFilmCondition} from "../../db/enums";
-import {AuthorizedRequest} from "../../middleware/auth.middleware";
-import {NextFunction} from "express";
 
 export const SAFE_USER_COLUMNS = {
     id: userSchema.id,
@@ -99,6 +99,16 @@ class UserService{
 
             if (deleted.length > 0) {
                 return { role: filmRole, active: false };
+            }
+
+            const [film] = await tx
+                .select({ id: filmSchema.id })
+                .from(filmSchema)
+                .where(eq(filmSchema.id, filmId))
+                .limit(1);
+
+            if (!film) {
+                throw new HttpError(404, "Film not found");
             }
 
             await tx
