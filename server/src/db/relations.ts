@@ -2,7 +2,7 @@ import { relations } from "drizzle-orm";
 import {sessionSchema} from "../modules/auth/auth.schema";
 import {collectionFilmSchema, collectionSchema} from "../modules/collection/collection.schema";
 import {
-    userFavoritePersonSchema,
+    userFavoritePersonSchema, userFilmRatingSchema,
     userFilmSchema,
     userSchema,
     userVerificationCodeSchema
@@ -15,7 +15,8 @@ export const userRelations = relations(userSchema, ({ one,many }) => ({
     collections: many(collectionSchema),
     userFilms: many(userFilmSchema),
     userPersons: many(userFavoritePersonSchema),
-    userVerificationCode: one(userVerificationCodeSchema)
+    userVerificationCode: one(userVerificationCodeSchema),
+    userFilmsRating: many(userFilmRatingSchema)
 }));
 
 export const sessionRelations = relations(sessionSchema, ({ one }) => ({
@@ -48,6 +49,7 @@ export const filmRelations = relations(filmSchema, ({ many }) => ({
     filmPersons: many(filmPersonSchema),
     collectionFilmSchemas: many(collectionFilmSchema),
     userFilms: many(userFilmSchema),
+    userFilmsRating: many(userFilmRatingSchema)
 }));
 
 export const personRelations = relations(personSchema, ({ many }) => ({
@@ -92,5 +94,16 @@ export const userVerificationCodeRelation = relations(userVerificationCodeSchema
     user: one(userSchema, {
         fields: [userVerificationCodeSchema.userId],
         references: [userSchema.id]
+    })
+}))
+
+export const userFilmsRatingRelation = relations(userFilmRatingSchema, ({ one }) => ({
+    user: one(userSchema, {
+        fields: [userFilmRatingSchema.userId],
+        references: [userSchema.id]
+    }),
+    film: one(filmSchema, {
+        fields: [userFilmRatingSchema.filmId],
+        references: [filmSchema.id]
     })
 }))

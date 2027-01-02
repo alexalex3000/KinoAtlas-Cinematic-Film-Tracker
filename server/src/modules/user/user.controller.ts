@@ -2,7 +2,7 @@ import {AuthorizedRequest} from "../../middleware/auth.middleware";
 import {NextFunction, Response} from "express";
 import {userServiceExample} from "./user.service";
 import {HttpError} from "../../middleware/error.middleware";
-import {FilmId, User} from "./user.type";
+import {FilmId, RateType, User} from "./user.type";
 import {s3Service} from "../../shared/s3/s3.service";
 
 class UserController{
@@ -182,10 +182,7 @@ class UserController{
         }
     }
 
-    async getUserFilmStatus(
-        req: AuthorizedRequest,
-        res: Response<unknown, { params: FilmId }>,
-        next: NextFunction,
+    async getUserFilmStatus(req: AuthorizedRequest, res: Response<unknown, { params: FilmId }>, next: NextFunction,
     ) {
         try {
             const userId = req.user!.id;
@@ -203,6 +200,45 @@ class UserController{
             next(e);
         }
     }
+
+    async getUserFilmRating(req: AuthorizedRequest, res: Response<unknown, { params: FilmId }>, next: NextFunction){
+        try {
+            const userId = req.user!.id;
+            const { filmId } = res.locals.params;
+
+            const rating = await userServiceExample.getUserFilmRating(userId, filmId)
+
+            return res.status(200).json({
+                success: true,
+                data: {
+                    rating
+                }
+            })
+        } catch (e){
+            next(e)
+        }
+    }
+
+    async rateFilm(req: AuthorizedRequest<unknown, unknown, RateType>, res: Response<unknown, { params: FilmId }>, next: NextFunction){
+        try {
+            const userId = req.user!.id;
+            const { filmId } = res.locals.params;
+            const filmRating = req.body.rating
+
+            const rating = await userServiceExample.rateFilm(userId, filmId, filmRating)
+
+            return res.status(200).json({
+                success: true,
+                data: {
+                    rating
+                }
+            })
+        } catch (e){
+            next(e)
+        }
+    }
+
+
 }
 
 export const userControllerExample = new UserController()

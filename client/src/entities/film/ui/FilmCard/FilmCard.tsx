@@ -92,7 +92,6 @@ export const FilmCard = memo(function FilmCard({ film, view = "grid" }: Props) {
                 {hasHovered && (
                     <div className={styles.overlay}>
                         <div className={styles.overlayTop}>
-                            <span className={styles.inspectLabel}>Active Inspect</span>
                             <span className={styles.overlayRating}>
                   <Star size={11} fill="currentColor" />
                   <span>{formattedRating}</span>

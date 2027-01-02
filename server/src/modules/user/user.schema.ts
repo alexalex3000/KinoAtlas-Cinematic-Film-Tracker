@@ -1,4 +1,14 @@
-import {check, integer, pgEnum, pgTable, primaryKey, text, timestamp, uuid, varchar} from "drizzle-orm/pg-core";
+import {
+    check,
+    decimal,
+    integer,
+    pgTable,
+    primaryKey,
+    text,
+    timestamp,
+    uuid,
+    varchar
+} from "drizzle-orm/pg-core";
 import {sql} from "drizzle-orm";
 import {filmSchema} from "../film/film.schema";
 import {personSchema} from "../person/person.schema";
@@ -30,6 +40,15 @@ export const userFilmSchema = pgTable("user_film", {
         primaryKey({columns: [table.filmId, table.userId, table.role]})
     ]
 )
+
+export const userFilmRatingSchema = pgTable("user_film_rating", {
+    userId: uuid("user_id").notNull().references(() => userSchema.id, {onUpdate: "cascade", onDelete: "cascade"}),
+    filmId: uuid("film_id").notNull().references(() => filmSchema.id, {onUpdate: "cascade", onDelete: "cascade"}),
+    rating: decimal("rating", { precision: 3, scale: 1, mode: "number" }).notNull(),
+}, (table) => [
+    primaryKey({columns: [table.userId, table.filmId]}),
+    check("user_film_rating_range", sql`${table.rating} >= 0.5 AND ${table.rating} <= 10.0`)
+])
 
 export const oauthAccountSchema = pgTable(
     "oauth_account",

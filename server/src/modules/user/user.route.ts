@@ -2,7 +2,7 @@ import {Router} from "express";
 import {authMiddleware} from "../../middleware/auth.middleware";
 import {userControllerExample} from "./user.controller";
 import {validateMiddleware} from "../../middleware/validate.middleware";
-import {avatarFileValidate, filmIdValidate, userValidate} from "./user.type";
+import {avatarFileValidate, filmIdValidate, ratingValidate, userValidate} from "./user.type";
 import {uploadAvatarMiddleware} from "../../middleware/upload.middleware";
 
 export const userRoute = Router()
@@ -36,3 +36,8 @@ userRoute
 userRoute
     .route("/me/films/:filmId/stats")
     .get(authMiddleware, validateMiddleware({ params: filmIdValidate }), userControllerExample.getUserFilmStatus)
+
+userRoute
+    .route("/me/films/:filmId/rating")
+    .get(authMiddleware, validateMiddleware({ params: filmIdValidate }), userControllerExample.getUserFilmRating)
+    .post(authMiddleware, validateMiddleware({ params: filmIdValidate , body: ratingValidate}), userControllerExample.rateFilm)

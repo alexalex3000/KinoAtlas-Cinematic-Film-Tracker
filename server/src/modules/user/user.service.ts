@@ -1,5 +1,5 @@
 import {db} from "../../db";
-import {userFilmSchema, userSchema} from "./user.schema";
+import {userFilmRatingSchema, userFilmSchema, userSchema} from "./user.schema";
 import {and, eq} from "drizzle-orm";
 import {collectionSchema} from "../collection/collection.schema";
 import {filmSchema} from "../film/film.schema";
@@ -150,6 +150,46 @@ class UserService{
         })
 
         return result
+    }
+
+    async rateFilm(userId: string, filmId: string, rating: number){
+        const [film] = await db
+            .select({ id: filmSchema.id })
+            .from(filmSchema)
+            .where(eq(filmSchema.id, filmId))
+            .limit(1);
+
+        if (!film) {
+            throw new HttpError(404, "Film not found");
+        }
+
+        const [saved] = await db
+            .insert(userFilmRatingSchema)
+            .values({
+                userId,
+                filmId,
+                rating
+            })
+            .onConflictDoUpdate({
+                target: [userFilmRatingSchema.userId, userFilmRatingSchema.filmId],
+                set: { rating }
+            })
+            .returning({ rating: userFilmRatingSchema.rating });
+
+        return saved.rating;
+    }
+
+    async getUserFilmRating(userId: string, filmId: string){
+        const [result] = await db
+            .select({ rating: userFilmRatingSchema.rating })
+            .from(userFilmRatingSchema)
+            .where(and(
+                eq(userFilmRatingSchema.userId, userId),
+                eq(userFilmRatingSchema.filmId, filmId),
+            ))
+            .limit(1);
+
+        return result?.rating ?? null;
     }
 }
 

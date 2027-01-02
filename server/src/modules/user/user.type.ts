@@ -58,3 +58,9 @@ export interface UserFilmStatus{
     favorite: boolean,
     wanted: boolean,
 }
+
+export const ratingValidate = z.object({
+    rating: z.number().min(0.5).max(10).multipleOf(0.5)
+})
+
+export type RateType = z.infer<typeof ratingValidate>
