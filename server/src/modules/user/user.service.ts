@@ -2,8 +2,10 @@ import {db} from "../../db";
 import {userFilmSchema, userSchema} from "./user.schema";
 import {and, eq} from "drizzle-orm";
 import {collectionSchema} from "../collection/collection.schema";
-import {User} from "./user.type";
+import {User, UserFilmStatus} from "./user.type";
 import {UserFilmCondition} from "../../db/enums";
+import {AuthorizedRequest} from "../../middleware/auth.middleware";
+import {NextFunction} from "express";
 
 export const SAFE_USER_COLUMNS = {
     id: userSchema.id,
@@ -106,6 +108,38 @@ class UserService{
 
             return { role: filmRole, active: true };
         });
+    }
+
+    async getUserFilmStatus(userId: string, filmId: string){
+        const stats = await db
+            .select()
+            .from(userFilmSchema)
+            .where(and(
+                eq(userFilmSchema.userId, userId),
+                eq(userFilmSchema.filmId, filmId),
+            ))
+
+        const result: UserFilmStatus = {
+            watched: false,
+            wanted: false,
+            favorite: false
+        }
+
+        stats.forEach((stat) => {
+            if(stat.role === "watched"){
+                result.watched = true
+            }
+
+            if(stat.role === "wanted"){
+                result.wanted = true
+            }
+
+            if(stat.role === "favorite"){
+                result.favorite = true
+            }
+        })
+
+        return result
     }
 }
 

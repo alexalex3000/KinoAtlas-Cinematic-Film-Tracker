@@ -2,14 +2,14 @@ import { Suspense } from "react";
 import { Header } from "@/widgets/header/ui/Header";
 import { Footer } from "@/widgets/footer/ui/Footer";
 import styles from "./styles.module.scss";
-import { userApi } from "@/entities/user/api/user.api";
+import { userServerApi } from "@/entities/user/api/user-server.api";
 import {redirect} from "next/navigation";
 import { UserProvider } from "@/shared/providers/UserProvider";
 
 async function AuthGate({ children }: { children: React.ReactNode }) {
     const [userData, userStatsData] = await Promise.all([
-        userApi.getMe(),
-        userApi.getMyStats(),
+        userServerApi.getMe(),
+        userServerApi.getMyStats(),
     ]);
 
     if ((!userData?.success && (userData?.status === 401 || userData?.status === 403)) || (!userStatsData?.success && (userStatsData?.status === 401 || userStatsData?.status === 403))) {

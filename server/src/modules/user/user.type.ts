@@ -52,3 +52,9 @@ export const avatarFileValidate = z.object(
             issue.input === undefined ? "Avatar file is required" : undefined,
     }
 );
+
+export interface UserFilmStatus{
+    watched: boolean,
+    favorite: boolean,
+    wanted: boolean,
+}

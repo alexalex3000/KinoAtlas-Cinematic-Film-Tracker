@@ -181,6 +181,28 @@ class UserController{
             next(e)
         }
     }
+
+    async getUserFilmStatus(
+        req: AuthorizedRequest,
+        res: Response<unknown, { params: FilmId }>,
+        next: NextFunction,
+    ) {
+        try {
+            const userId = req.user!.id;
+            const { filmId } = res.locals.params;
+
+            const result = await userServiceExample.getUserFilmStatus(userId, filmId);
+
+            return res.status(200).json({
+                success: true,
+                data: {
+                    filmStats: result
+                },
+            });
+        } catch (e) {
+            next(e);
+        }
+    }
 }
 
 export const userControllerExample = new UserController()

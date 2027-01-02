@@ -3,7 +3,7 @@ import styles from "./TrendingFilm.module.scss";
 import FilmBackdrop from "@/shared/ui/film-backdrop/FilmBackdrop";
 import FilmBackdropActions from "@/features/film-backdrop-actions/ui/FilmBackdropActions";
 import FilmBackDropInfo from "@/shared/ui/film-backdrop-info/FIlmBackDropInfo";
-import { filmServerApi } from "@/entities/film/api/film.server-api";
+import { filmServerApi } from "@/entities/film/api/film-server.api";
 import { getApiErrorMessage } from "@/shared/api/api-response";
 
 function formatDayLabel(): string {

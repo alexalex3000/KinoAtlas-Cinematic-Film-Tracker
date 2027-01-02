@@ -32,3 +32,11 @@ export interface UserStats {
     wanted: number,
     collections: number,
 }
+
+export interface UserFilmStatus{
+    watched: boolean,
+    favorite: boolean,
+    wanted: boolean,
+}
+
+export type FilmRole = "favorite" | "watched" | "wanted"

@@ -1,7 +1,8 @@
 import { queryFetch } from "@/shared/api/query-fetch";
 import { FilmFilterQuery, FilmListItem } from "@/entities/film/model/types";
+import {UserFilmStatus} from "@/entities/user/model/types";
 
-export const filmApi = {
+export const filmClientApi = {
     async getFilms(query: FilmFilterQuery, signal?: AbortSignal) {
         const limit = query.limit ?? 30;
         const params = new URLSearchParams();
@@ -15,8 +16,7 @@ export const filmApi = {
             }
         }
         const result = await queryFetch<{ films: FilmListItem[] }>(
-            `/films?${params.toString()}`,
-            { signal },
+            `/films?${params.toString()}`, { signal }
         );
 
         const hasMore = result.films.length > limit;
@@ -26,4 +26,8 @@ export const filmApi = {
             hasMore,
         };
     },
+
+    getFilmStatus(filmId: string, signal?: AbortSignal){
+        return queryFetch<{filmStats: UserFilmStatus}>(`/user/me/films/${filmId}/stats`, { signal })
+    }
 };

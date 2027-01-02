@@ -5,7 +5,8 @@ import { NextFunction, Request, Response } from "express";
 interface ValidateType {
     body?: z.ZodType;
     file?: z.ZodType;
-    query?: z.ZodType
+    query?: z.ZodType;
+    params?: z.ZodType;
 }
 
 export const validateMiddleware = (validateData: ValidateType) => {
@@ -19,8 +20,12 @@ export const validateMiddleware = (validateData: ValidateType) => {
                 validateData.file.parse(req.file);
             }
 
-            if(validateData.query){
+            if (validateData.query) {
                 res.locals.query = validateData.query.parse(req.query);
+            }
+
+            if (validateData.params) {
+                res.locals.params = validateData.params.parse(req.params);
             }
 
             next();

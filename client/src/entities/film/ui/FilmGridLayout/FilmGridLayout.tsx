@@ -2,7 +2,7 @@
 
 import styles from "./FilmGridLayout.module.scss"
 import {FilmCard} from "@/entities/film/ui/FilmCard/FilmCard";
-import {filmApi} from "@/entities/film/api/film.api";
+import {filmClientApi} from "@/entities/film/api/film-client.api";
 import {keepPreviousData, useInfiniteQuery} from "@tanstack/react-query";
 import {filmKey} from "@/entities/film/api/film.key";
 import {useEffect, useMemo, useRef} from "react";
@@ -52,7 +52,7 @@ export default function FilmGridLayout(){
                 limit: 30
             }
 
-            return filmApi.getFilms(queryParams, signal)
+            return filmClientApi.getFilms(queryParams, signal)
         },
         getNextPageParam: (lastPage, _allPages, lastPageParam, _allPageParams) => {
             return lastPage.hasMore ? lastPageParam + 1 : undefined

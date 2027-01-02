@@ -13,15 +13,47 @@
   gap: 8px;
   padding: 10px 16px;
   border-radius: 6px;
+  border: 1px solid transparent;
   background-color: var(--color-primary-container);
   color: var(--color-on-primary);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.01em;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, opacity 150ms ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: var(--color-primary);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.primaryButtonActive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 200, 128, 0.45);
+  background-color: rgba(245, 166, 35, 0.14);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+
+  &:hover:not(:disabled) {
+    background-color: rgba(245, 166, 35, 0.22);
+    border-color: rgba(255, 200, 128, 0.6);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }
 
@@ -38,11 +70,42 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
 
-  &:hover {
+  &:hover:not(:disabled) {
     background-color: var(--color-surface-container);
     border-color: rgba(227, 225, 233, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.secondaryButtonActive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 200, 128, 0.45);
+  background-color: rgba(245, 166, 35, 0.12);
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+
+  &:hover:not(:disabled) {
+    background-color: rgba(245, 166, 35, 0.2);
+    border-color: rgba(255, 200, 128, 0.6);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
 }
 

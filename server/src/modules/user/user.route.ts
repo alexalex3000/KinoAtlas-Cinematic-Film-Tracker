@@ -32,3 +32,7 @@ userRoute
 userRoute
     .route("/me/films/wanted")
     .post(authMiddleware, validateMiddleware({body: filmIdValidate}), userControllerExample.filmToggleWanted)
+
+userRoute
+    .route("/me/films/:filmId/stats")
+    .get(authMiddleware, validateMiddleware({ params: filmIdValidate }), userControllerExample.getUserFilmStatus)
