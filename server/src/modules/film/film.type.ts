@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { filmGenreEnum } from "../../db/enums";
+import {personSchema} from "../person/person.schema";
+import {filmSchema} from "./film.schema";
 
 export const filmsQueryValidate = z.object({
     limit: z.coerce.number().int().min(1).max(100).catch(20),
@@ -25,3 +27,12 @@ export const filmsQueryValidate = z.object({
 });
 
 export type FilmsQuery = z.infer<typeof filmsQueryValidate>;
+
+export type FilmAuthorSummary = Pick<
+    typeof personSchema.$inferSelect,
+    "id" | "name" | "surname"
+>;
+
+export type DailyFilm = typeof filmSchema.$inferSelect & {
+    author: FilmAuthorSummary | null;
+};

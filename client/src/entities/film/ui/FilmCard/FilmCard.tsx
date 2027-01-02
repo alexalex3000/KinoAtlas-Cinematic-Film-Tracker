@@ -5,11 +5,11 @@ import Link from "next/link";
 import { Star } from "lucide-react";
 import styles from "./FilmCard.module.scss";
 import FilmCardActions from "@/entities/film/ui/FilmCardActions/FilmCardActions";
-import { Film } from "@/entities/film/model/types";
+import { FilmListItem } from "@/entities/film/model/types";
 import Image from "next/image";
 
 interface Props {
-    film: Film;
+    film: FilmListItem;
 }
 
 export const FilmCard = memo(function FilmCard({ film }: Props) {

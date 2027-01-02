@@ -1,9 +1,9 @@
 import "server-only";
 import { serverFetch } from "@/shared/api/server-fetch";
-import { Film } from "@/entities/film/model/types";
+import { DailyFilm } from "@/entities/film/model/types";
 
 export const filmServerApi = {
     getDailyFilm() {
-        return serverFetch<{ film: Film | null }>("/films/daily");
+        return serverFetch<{ film: DailyFilm | null }>("/films/daily");
     },
 };

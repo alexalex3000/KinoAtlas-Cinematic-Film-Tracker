@@ -1,7 +1,7 @@
 import {db} from "../../db";
 import {filmSchema} from "./film.schema";
 import {and, asc, desc, eq, gte, ilike, isNotNull, lt, notExists, sql, SQL} from "drizzle-orm";
-import {FilmsQuery} from "./film.type";
+import {DailyFilm, FilmsQuery} from "./film.type";
 import {userFilmSchema} from "../user/user.schema";
 
 class FilmService{
@@ -88,7 +88,16 @@ class FilmService{
     async getFilms(userId: string, query: FilmsQuery){
         const result = await db.transaction(async (tx) => {
             const films = await tx
-                .select()
+                .select({
+                    id: filmSchema.id,
+                    title: filmSchema.title,
+                    date: filmSchema.date,
+                    duration: filmSchema.duration,
+                    postUrl: filmSchema.postUrl,
+                    rating: filmSchema.rating,
+                    camera: filmSchema.camera,
+                    genre: filmSchema.genre,
+                })
                 .from(filmSchema)
                 .where(this.buildWhere(query, userId))
                 .orderBy(...this.buildOrderBy(query.sort))
@@ -106,7 +115,13 @@ class FilmService{
                                 eq(table.role, "author"),
                             ),
                         with: {
-                            person: true,
+                            person: {
+                                columns: {
+                                    id: true,
+                                    name: true,
+                                    surname: true,
+                                },
+                            },
                         },
                     })
                     : [];
@@ -133,8 +148,14 @@ class FilmService{
         return result ?? null
     }
 
+    private dailyFilm: {dayIndex: number, dayliFilm: DailyFilm | null} | null = null
+
     async getDayliFilm(){
         const dayIndex = Math.floor(Date.now() / 86_400_000);
+
+        if(this.dailyFilm?.dayIndex === dayIndex){
+            return this.dailyFilm.dayliFilm
+        }
 
         const poolWhere = and(
             gte(filmSchema.rating, "8.0"),
@@ -154,7 +175,19 @@ class FilmService{
             const offset = (dayIndex * 2654435761) % total;
 
             const [film] = await tx
-                .select()
+                .select({
+                    id: filmSchema.id,
+                    title: filmSchema.title,
+                    date: filmSchema.date,
+                    duration: filmSchema.duration,
+                    postUrl: filmSchema.postUrl,
+                    backdropUrl: filmSchema.backdropUrl,
+                    tagline: filmSchema.tagline,
+                    rating: filmSchema.rating,
+                    camera: filmSchema.camera,
+                    genre: filmSchema.genre,
+                    country: filmSchema.country,
+                })
                 .from(filmSchema)
                 .where(poolWhere)
                 .orderBy(asc(filmSchema.id))
@@ -169,7 +202,13 @@ class FilmService{
                 where: (table, { eq, and }) =>
                     and(eq(table.filmId, film.id), eq(table.role, "author")),
                 with: {
-                    person: true,
+                    person: {
+                        columns: {
+                            id: true,
+                            name: true,
+                            surname: true,
+                        },
+                    },
                 },
             });
 
@@ -179,8 +218,12 @@ class FilmService{
             };
         });
 
-        return result ?? null;
+        this.dailyFilm = {
+            dayIndex: dayIndex,
+            dayliFilm: result
+        }
 
+        return result ?? null;
     }
 }
 

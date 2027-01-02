@@ -1,5 +1,5 @@
 import { queryFetch } from "@/shared/api/query-fetch";
-import { Film, FilmFilterQuery } from "@/entities/film/model/types";
+import { FilmFilterQuery, FilmListItem } from "@/entities/film/model/types";
 
 export const filmApi = {
     async getFilms(query: FilmFilterQuery, signal?: AbortSignal) {
@@ -14,7 +14,7 @@ export const filmApi = {
                 }
             }
         }
-        const result = await queryFetch<{ films: Film[] }>(
+        const result = await queryFetch<{ films: FilmListItem[] }>(
             `/films?${params.toString()}`,
             { signal },
         );

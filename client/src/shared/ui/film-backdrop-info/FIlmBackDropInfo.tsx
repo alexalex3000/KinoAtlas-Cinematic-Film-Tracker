@@ -2,7 +2,7 @@ import styles from "./FIlmBackDropInfo.module.scss";
 import { Star } from "lucide-react";
 import {
     Country,
-    FilmAuthor,
+    FilmAuthorSummary,
     FilmCamera,
     FilmGenre,
 } from "@/entities/film/model/types";
@@ -14,7 +14,7 @@ interface Props {
     duration: number;
     genre: FilmGenre;
     country: Country;
-    author: FilmAuthor | null;
+    author: FilmAuthorSummary | null;
     rating: string;
     camera: FilmCamera | null;
 }
