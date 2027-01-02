@@ -14,6 +14,7 @@ import { filmKey } from "@/entities/film/api/film.key";
 import { FilmFilters } from "@/entities/film/model/types";
 import { filmClientApi } from "@/entities/film/api/film-client.api";
 import { UserFilmStatus } from "@/entities/user/model/types";
+import {useUserStore} from "@/entities/user/model/user-store";
 
 interface Props {
     filmId: string;
@@ -21,6 +22,8 @@ interface Props {
 
 export default function FilmBackdropActions({ filmId }: Props) {
     const queryClient = useQueryClient();
+
+    const statAction = useUserStore(state => state.statAction)
 
     const { data, isPending: isStatusPending } = useQuery({
         queryKey: filmKey.status(filmId),
@@ -47,6 +50,8 @@ export default function FilmBackdropActions({ filmId }: Props) {
             );
 
             if (res.role === "watched") {
+                statAction("watched", res.active ? "increment" : "decrement")
+
                 queryClient.invalidateQueries({
                     queryKey: filmKey.all,
                     predicate: (query) => {
@@ -56,6 +61,14 @@ export default function FilmBackdropActions({ filmId }: Props) {
                         return Boolean(filters?.hide_watched);
                     },
                 });
+            }
+
+            if (res.role === "wanted") {
+                statAction("wanted", res.active ? "increment" : "decrement")
+            }
+
+            if (res.role === "favorite") {
+                statAction("favorite", res.active ? "increment" : "decrement")
             }
         },
     });

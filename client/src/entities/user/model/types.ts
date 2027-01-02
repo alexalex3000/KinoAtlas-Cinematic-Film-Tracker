@@ -33,6 +33,8 @@ export interface UserStats {
     collections: number,
 }
 
+export type UserStatsUnion = keyof UserStats
+
 export interface UserFilmStatus{
     watched: boolean,
     favorite: boolean,
