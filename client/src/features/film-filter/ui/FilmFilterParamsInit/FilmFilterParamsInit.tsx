@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
     DROPDOWNS,
     GENRES,
-    view,
     watch,
 } from "@/entities/film/model/constants";
 
@@ -27,10 +26,6 @@ const VALID_PARAMS: Record<string, { defaultValue: string; allowed?: string[] }>
         defaultValue: watch[1],
         allowed: watch,
     },
-    view: {
-        defaultValue: view[0],
-        allowed: view,
-    },
 };
 
 export function FilmFilterParamsInit() {
@@ -41,6 +36,11 @@ export function FilmFilterParamsInit() {
     useEffect(() => {
         const params = new URLSearchParams(searchParams.toString());
         let changed = false;
+
+        if (params.has("view")) {
+            params.delete("view");
+            changed = true;
+        }
 
         for (const [key, config] of Object.entries(VALID_PARAMS)) {
             const current = params.get(key);

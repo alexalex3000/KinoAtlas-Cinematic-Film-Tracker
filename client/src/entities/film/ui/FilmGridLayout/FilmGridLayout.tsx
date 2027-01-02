@@ -10,9 +10,11 @@ import {FilmGridSkeleton} from "@/widgets/film-grid/ui/FilmGridSkeleton/FilmGrid
 import {useSearchParams} from "next/navigation";
 import {FilmDecade, FilmFilters, FilmSort} from "@/entities/film/model/types";
 import {FilmEmptyState} from "@/entities/film/ui/FilmEmptyState/FilmEmptyState";
+import {useFilmView} from "@/entities/film/model/use-film-view";
 
 export default function FilmGridLayout(){
     const searchParams = useSearchParams()
+    const [view] = useFilmView()
 
     const filters = useMemo<FilmFilters>(() => {
         const genre = searchParams.get("genre");
@@ -97,9 +99,9 @@ export default function FilmGridLayout(){
 
     return (
         <>
-            <div className={styles.grid}>
+            <div className={view === "list" ? styles.list : styles.grid}>
                 {films.map((film) => (
-                    <FilmCard key={film.id} film={film} />
+                    <FilmCard key={film.id} film={film} view={view} />
                 ))}
             </div>
 

@@ -1,24 +1,16 @@
 "use client";
 
 import { LayoutGrid, List } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import styles from "./ViewSwitcher.module.scss";
-import {useEffect} from "react";
-import {ViewType} from "@/entities/film/model/constants";
+import { ViewType } from "@/entities/film/model/constants";
+import { useFilmView } from "@/entities/film/model/use-film-view";
 
 export function ViewSwitcher() {
-    const searchParams = useSearchParams();
-    const pathname = usePathname();
-    const router = useRouter();
-
-    const currentView: ViewType =
-        searchParams.get("view") === "list" ? "list" : "grid";
+    const [currentView, setView] = useFilmView();
 
     const handleChangeView = (view: ViewType) => {
         if (view === currentView) return;
-        const params = new URLSearchParams(searchParams.toString());
-        params.set("view", view);
-        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+        setView(view);
     };
 
     return (
